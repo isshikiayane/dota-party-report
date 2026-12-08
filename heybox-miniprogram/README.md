@@ -1,50 +1,81 @@
-# 遗迹数计 · 小黑盒工坊版
+# 遗迹数计 · 小黑盒工坊与网页版
 
-2026-11-06 UI：沿用现有 Web 页面，优化查询流程、好友选中状态、加载反馈与报告分段标签。用户选择参考 Lynx 交互设计，不接入 Lynx 运行环境。22 项测试、36 项浏览器合成数据检查及两种构建通过；未提审发布、未完成真机验收。见 [设计记录](DESIGN.md)。
+本目录是「遗迹数计 / Dota 2 开黑档案」的主前端工程（当前版本 `0.2.0`），同时构建小黑盒工坊小程序（Android / iOS / 鸿蒙 `ohos`，`@heybox/hb-sdk`）与现代网页版（`dist-web`）。
 
-2026-11-06：平台声明新增鸿蒙 `ohos`，与 Android、iOS 共用现有页面。该配置需重新构建、提审并发布后才会对线上用户生效；鸿蒙真机功能验收尚未完成。
+- 设计规范与组件口径：[`DESIGN.md`](DESIGN.md)（全项目令牌规范见 [`../DESIGN.md`](../DESIGN.md)）
+- 产品说明：[`PRODUCT.md`](PRODUCT.md)
+- Steam 好友服务配置：[`STEAM_FRIENDS_SETUP.md`](STEAM_FRIENDS_SETUP.md) 与 [`server/DEPLOY_UBUNTU.md`](server/DEPLOY_UBUNTU.md)
+- 网页版打包说明：[`web/README.md`](web/README.md)
 
-2026-11-04 最新提交：当前修改已以 `0.1.5` 上传并提交审核，已确认 `auditing`、`autoPublish=true`，审核通过后自动发布；当前线上仍为 `0.1.1`。见 [上传记录](RELEASE_STATUS_20261104_0.1.5.md)。以下状态为历史记录。
+## 核心能力
 
-2026-11-03 最新状态：11 月 2 日 UI 改版已作为 `0.1.1` 上传并提交审核，状态 `auditing`，审核通过后需手动发布；线上版本为 `0.1.0`。见 [本次上传记录](RELEASE_STATUS_20261103.md)。下方为历史记录。
+- **首页查询**：输入本人的 Dota Account ID / Steam64 / 链接后加载公开 Steam 好友，勾选 1–4 位好友点击“查看开黑档案”；同时提供可离线体验的内置样例。
+- **开黑总览**：共同场次、胜负胜率、共同时长、历年走势、**队伍评析**（综合结论、实证特征标签与势头/节奏/分工/默契四维画像）。
+- **成员与英雄池**：成员共同战绩、招牌英雄与常选池。
+- **近期表现与复盘**：支持切换 5 / 20 / 50 场窗口，聚合展示成员赢局/败局表现特征，并支持一键进入单场十人复盘与败局观察。
+- **海报级分享战报卡**：自适配深浅主题、不含账号 ID、底部预留 64 逻辑像素水印安全区。
 
-2026-10-29 最新状态：备案域名 HTTPS 和网络权限已生效，`0.1.0` 已上传并提交审核，目前 `auditing`，尚未正式发布。见 [最新发布记录](RELEASE_STATUS_20261029.md)；下方原候选阶段的部署与权限说明属于历史记录。
+## 本地开发与构建
 
-本地迁移候选，用户选定名称“遗迹数计”，版本 0.1.0，SDK 0.9.1。
-绑定 ID：01a153d9-d040-7402-8b8d-f7ac40dc485c。目标平台 Android / iOS，真机验收尚未完成。
+> 在 Windows PowerShell 中如遇执行策略拦截，可将 `npm` / `npx` 替换为 `npm.cmd` / `npx.cmd`。
 
-## 功能
+```bash
+# 安装依赖
+npm ci
 
-首页先输入自己的数字 ID，再查询公开 Steam 好友；选 1–4 位好友后，主按钮变为“查看开黑档案”。不再自动读取绑定账号或展示多人手填入口，无需提供密钥。好友读取代码和容器部署包已准备，真实服务尚待部署、密钥有效性验证、HTTPS 地址和域名批准，配置见 [STEAM_FRIENDS_SETUP.md](STEAM_FRIENDS_SETUP.md)。报告支持同场同阵营记录、胜率、共同时间、历年走势、英雄池、最近 5/20/50 场分析、十人复盘、败局观察和分享卡；内置样例可离线使用。
+# 运行全部测试与门禁（源码同步检查 + 令牌一致性 + 硬编码/圆角检查 + 28 项单元测试）
+npm test
 
-## 本地运行
+# 小黑盒小程序本地开发调试
+npm run dev -- --no-open --port 5180 --browser-dev-host-port 5181
 
-在本目录运行：
+# 构建小黑盒小程序包（输出至 dist/）
+npm run build
 
-```powershell
-npm.cmd ci
-npm.cmd test
-npm.cmd run build
-npm.cmd run dev -- --no-open --port 5180 --browser-dev-host-port 5181
+# 构建网页版（输出至 dist-web/，供根目录 server/ 直接托管）
+npx vite build --config web/vite.config.js --configLoader native
 ```
 
-调试入口：http://127.0.0.1:5181/?mini_url=http%3A%2F%2F127.0.0.1%3A5180%2F 。
-使用调试台，不直接访问 5180。手机和电脑连接同一局域网，从右上角二维码打开。源码变更后如出现文档校验错误，刷新整个调试台建立新会话。
+小黑盒本地调试台地址：`http://127.0.0.1:5181/?mini_url=http%3A%2F%2F127.0.0.1%3A5180%2F`（手机与电脑处于同一局域网时可通过右上角二维码预览）。
 
-predev/prebuild 会从上层项目同步算法、样例与图片，src/generated 不手改。账号解析、归并、统计、战力、复盘和分锅复用现有源码，只转译模块导出形式。原桌面版、微信版及云函数未改写评分算法；本轮只补齐共享复盘说明中缺失的中文标签。
+### 设计令牌与视觉质量检查
 
-## 数据与权限
+```bash
+# 修改 ../design/tokens.json 后同步更新两端样式与离线模板
+npm run tokens
 
-声明 network、share 和 userInfo；当前首页不调用 userInfo，账号由用户输入。正式小黑盒通过 hbSDK.network.request 请求 https://api.oceanzhen.com 的固定接口，复用现有 OpenDota 和 Steam 好友后端；Steam 头像也由该域名固定代理。密钥只在服务端保存，头像失败显示占位，英雄头像随包提供。dotaconstants MIT 许可在 public/dotaconstants-license.txt。
+# 样式令牌覆盖率审计（输出至 ../design/audit-report.md）
+npm run styles:audit
 
-查询前说明用途并要求确认，不收集密码/登录凭据。账号和比赛缓存只在当前页面内存，12 小时后不视为有效，刷新/关闭页面丢失，不承诺定时删除。每账号最多 5000 条历史；昵称失败可降级，历史失败必须报错。详情顺序读取并限速，遇到 429 或权限拒绝停止，可稍后重试。
+# 真实浏览器渲染下的深浅双主题对比度扫描
+npm run contrast
 
-分享卡底部留白 64 逻辑像素，满足 SDK 0.9.1 要求的 57 像素，浅色卡片与 light 水印。Browser Mock 只确认参数，不产生真实图片。入口链接不携带账号或报告，报告图片由用户主动分享。
+# 生成 20 张多视口截图基线并校验无横向溢出
+npm run shots
 
-## 发布
+# 无障碍检查（触摸目标 ≥44px、可访问名称、图片替代文本）
+npm run a11y
+```
 
-本轮手机界面改版与最新构建、布局检查见 [UI_REDESIGN_REPORT.md](UI_REDESIGN_REPORT.md)。设计规范见 [DESIGN.md](DESIGN.md)。
+## 源码同步说明
 
-网络权限申请材料和验证证据见 RELEASE_READINESS.md。需完成网络批准、名称/素材确认、手机在线和截图验收，再上传提审和发布。本轮未上传、提审或发布。
+`src/generated/` 目录由 [`scripts/sync-sources.mjs`](scripts/sync-sources.mjs) 从根目录 `shared/`、`wechat-miniprogram/` 与 `work/` 自动同步生成，**请勿直接手改**。修改共享算法后需同步源目录并运行 `npm test` 验证一致性。
 
-官方文档：https://docs.xiaoheihe.cn/hb_sdk/guide/ai-agent-development 。
+## 数据、权限与隐私
+
+- 声明权限：`network`、`share`、`userInfo`（当前账号由用户主动输入，不收集密码或登录凭据）。
+- 正式小黑盒端通过 `hbSDK.network.request` 访问固定业务域名代理接口（OpenDota 数据、Steam 好友与头像代理），服务端保存 API Key，前端不暴露密钥。
+- 英雄头像随包打包（`public/heroes/`），不依赖外部图床；dotaconstants 许可位于 [`public/dotaconstants-license.txt`](public/dotaconstants-license.txt)。
+- 账号与比赛缓存仅保存在当前页面内存中（12 小时新鲜度窗口），刷新或关闭页面即释放。
+
+## 发布到小黑盒工坊
+
+```bash
+# 登录小黑盒开发者账号
+npx hb-sdk login
+
+# 构建并上传审核（审核通过后自动发布）
+npx hb-sdk remote deploy --auto-publish
+```
+
+官方文档：https://docs.xiaoheihe.cn/hb_sdk/guide/ai-agent-development
