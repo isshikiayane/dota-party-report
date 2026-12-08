@@ -1,0 +1,66 @@
+@import "styles/tokens.wxss";
+
+page { background: var(--canvas, #090B0E); color: var(--ink, #F5F6F8); font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; font-size: var(--fs-body, 30rpx); line-height: 1.6; }
+button { font-family: inherit; }
+
+/* Unified Obsidian Precision & Studio Daylight visual contract for WeChat Mini Program. */
+.page .hero-title, .page .report-title { font-family: inherit; font-size: var(--fs-title, 72rpx); font-weight: 700; letter-spacing: -1rpx; line-height: 1.25; }
+.page .section-title { font-size: var(--fs-section, 36rpx); font-weight: 700; letter-spacing: 0; }
+.page .hero-subtitle, .page .report-subtitle { font-size: var(--fs-sm, 26rpx); color: var(--muted, #9CA6B5); line-height: 1.6; }
+
+.page .panel, .page .selection-panel, .page .kpi-card { background: var(--surface, #11141A); border-color: var(--line, #252C37); border-radius: var(--radius-report, 28rpx); box-shadow: none; }
+.page .query-panel { border-top: 4rpx solid var(--action, #C4382B); }
+.page .hero-block { padding-bottom: var(--space-4, 32rpx); border-bottom: 1rpx solid var(--accent-hairline, rgba(230,194,122,.28)); margin-bottom: var(--space-4, 32rpx); }
+
+.page .brand-mark { border-radius: var(--radius-control, 16rpx); border-color: var(--line, #252C37); background: var(--surface, #11141A); }
+.page .mark-line { border-color: var(--accent, #E6C27A); }
+.page .node-a { background: var(--action, #C4382B); }
+
+.page .button, .page .share-button, .page .save-button, .page .selection-button, .share-sheet .save-button {
+  box-sizing: border-box; min-height: 44px; line-height: 1.4; padding: var(--space-2, 16rpx);
+  display: flex; align-items: center; justify-content: center;
+  font-size: var(--fs-label, 28rpx); font-weight: 600;
+  border-radius: var(--radius-control, 16rpx); box-shadow: none;
+  transition: background-color var(--motion-fast, 140ms), border-color var(--motion-fast, 140ms);
+}
+.page .button.primary, .page .share-button, .page .save-button, .page .selection-button, .share-sheet .save-button {
+  background: var(--action, #C4382B); color: var(--on-action, #FFFFFF); border: 1rpx solid var(--action, #C4382B);
+}
+.page .actions .button.primary, .page .quick-match-button { min-height: 52px; }
+.page .button.ghost { color: var(--ink, #F5F6F8); background: var(--surface, #11141A); border-color: var(--control-line, #3D4756); }
+
+.page .id-input {
+  color: var(--ink, #F5F6F8); background: var(--canvas, #090B0E);
+  border-color: var(--control-line, #3D4756); border-radius: var(--radius-control, 16rpx);
+  font-size: var(--fs-body, 30rpx); min-height: 52px;
+}
+.page .id-input:focus, .page .id-input.is-focused { border-color: var(--accent, #E6C27A); background: var(--surface, #11141A); }
+.page .id-input.is-invalid { border-color: var(--negative, #F26D6D); }
+.page .id-input[disabled], .page .button[disabled], .page .remove-button[disabled], .page .selection-button[disabled], .page .share-button[disabled], .share-sheet .save-button[disabled] {
+  opacity: 1; background: var(--raised, #1A1F28); color: var(--muted, #9CA6B5); border-color: var(--line, #252C37);
+}
+.page .remove-button, .page .close-review-button, .share-sheet .close-button { min-width: 44px; min-height: 44px; }
+
+.page .notice, .page .boundary, .page .verdict, .page .share-bar { background: var(--selected, #231F17); }
+.page .selection-option { min-height: 44px; transition: background-color var(--motion-fast, 140ms), border-color var(--motion-fast, 140ms); }
+.page .selection-option.selected { border-color: var(--accent, #E6C27A); background: var(--selected, #231F17); box-shadow: none; }
+.page .selection-option.selected .selection-check { background: var(--accent, #E6C27A); color: var(--canvas, #090B0E); }
+
+.page .window-tabs { flex-wrap: wrap; overflow: visible; }
+.page .window-tab, .page .evidence-button, .page .retry-button { min-height: 44px; transition: background-color var(--motion-fast, 140ms), border-color var(--motion-fast, 140ms); }
+.page .window-tab.active { border-color: var(--accent, #E6C27A); background: var(--accent, #E6C27A); color: var(--canvas, #090B0E); }
+.page .year-fill, .page .year-item.active .year-fill { background: var(--accent, #E6C27A); }
+
+.page .button.primary:active:not([disabled]), .page .share-button:active, .share-sheet .save-button:active { background: var(--action-hover, #CC3C2F); }
+.page .button.ghost:active:not([disabled]), .page .window-tab:not(.active):active, .page .selection-option:not(.selected):active, .page .review-player:active, .page .blame-row:active { background: var(--raised, #1A1F28); }
+.page .kpi-value, .page .counter, .page .review-score-line, .page .blame-score-value { font-variant-numeric: tabular-nums; }
+
+.share-layer { background: var(--scrim, #040608cc); }
+.share-sheet {
+  box-sizing: border-box; overflow-y: auto;
+  background: var(--surface, #11141A); border-top: 2rpx solid var(--line, #252C37);
+  border-radius: var(--radius-dialog, 36rpx) var(--radius-dialog, 36rpx) 0 0;
+  animation: native-sheet var(--motion-dialog, 220ms) ease-out;
+}
+@keyframes native-sheet { from { opacity: .6; transform: translateY(16rpx); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .page *, .share-sheet, .loading-ring { animation: none !important; transition: none !important; } }

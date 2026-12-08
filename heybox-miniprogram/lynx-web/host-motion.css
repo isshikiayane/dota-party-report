@@ -1,0 +1,97 @@
+.page {
+  --motion-ease-out: cubic-bezier(.333333, 1, .666667, 1);
+  scroll-padding-top: calc(var(--header-height, 0px) + 8px);
+}
+
+/* Motion Prompt #075 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#075 */
+.page .header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--canvas);
+  box-shadow: 0 6px 12px rgb(from var(--scrim) r g b / var(--header-shadow, 0%));
+}
+
+/* Motion Prompt #079 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#079 */
+.scroll-progress {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  background: var(--raised);
+  pointer-events: none;
+  visibility: hidden;
+}
+.page[data-scroll-progress] .scroll-progress { visibility: visible; }
+.scroll-progress::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(var(--scroll-fraction, 0));
+}
+
+/* Motion Prompt #081 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#081 */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .friend > .friend-card {
+    box-shadow: 0 2px 6px rgb(from var(--scrim) r g b / .08);
+    transition: transform 300ms var(--motion-ease-out), box-shadow 300ms var(--motion-ease-out);
+  }
+  .friend:hover > .friend-card {
+    transform: translateY(-10px);
+    box-shadow: 0 12px 22px rgb(from var(--scrim) r g b / .22);
+  }
+}
+
+/* Motion Prompt #082 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#082 */
+/* Motion Prompt #090 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#090 */
+.hero-thumb-frame { position: relative; width: 64px; height: 64px; flex: none; overflow: hidden; border-radius: var(--radius-thumb); background: var(--raised); }
+.hero-thumb-frame > img { display: block; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
+.hero-thumb-frame[data-hero-state="loaded"] > img { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-thumb-frame > img { transition: transform 500ms var(--motion-ease-out); }
+  .hero-thumb-frame[data-hero-state="loaded"] > img { animation: hero-reveal 350ms var(--motion-ease-out); }
+  @keyframes hero-reveal { from { opacity: 0; } to { opacity: 1; } }
+  .hero-thumb-frame[data-hero-state="loading"]::after {
+    content: '';
+    position: absolute;
+    inset: 21px;
+    border: 2px solid var(--line);
+    border-top-color: var(--accent);
+    border-radius: var(--radius-dialog);
+    animation: hero-spinner 800ms linear infinite;
+  }
+  @keyframes hero-spinner { to { transform: rotate(1turn); } }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-thumb-frame[data-hero-state="loaded"]:hover > img { transform: scale(1.15); }
+}
+
+/* Motion Prompt #085 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#085 */
+.button[data-ripple] { position: relative; overflow: hidden; }
+.button-ripple { position: absolute; inset: 0; pointer-events: none; background: color-mix(in srgb, var(--action) 82%, var(--on-action)); }
+.button.disabled .button-ripple { background: color-mix(in srgb, var(--raised) 82%, var(--muted)); }
+.button[data-ripple] > *:first-child { position: relative; z-index: 1; }
+
+/* Motion Prompt #086 · MIT License (c) 2026 Shohei Ohtaki · https://showheyohtaki.github.io/motion-prompt/#086 */
+.page .tab { position: relative; }
+.tab::after {
+  content: '';
+  position: absolute;
+  inset: auto 12px 4px;
+  height: 3px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: right;
+}
+.tab:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+@media (hover: hover) and (pointer: fine) {
+  .tab:hover::after { transform: scaleX(1); transform-origin: left; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tab::after { transition: transform 300ms var(--motion-ease-out); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page .button:active { transform: none; }
+  .button-ripple { display: none; }
+}

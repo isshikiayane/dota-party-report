@@ -21,7 +21,7 @@ test('健康检查和首页无需外网即可访问', async () => {
     assert.deepEqual(await health.json(), { ok: true, service: 'dota-party-report' });
     const home = await fetch(`http://127.0.0.1:${port}/`);
     assert.equal(home.status, 200);
-    assert.match(await home.text(), /Dota 2 开黑档案/);
+    assert.match(await home.text(), /Dota 2 开黑档案|遗迹数计/);
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

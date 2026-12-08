@@ -25,7 +25,9 @@ function send(res, status, type, body, extraHeaders) {
 
 function errorPage(message) {
   const safe = String(message || '未知错误').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
-  return '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>生成失败</title><body style="margin:0;background:#0d0c0b;color:#f3eee6;font:16px/1.7 system-ui;padding:8vw"><h1>报告生成失败</h1><p>' + safe + '</p><p><a href="/" style="color:#d9b66e">返回账号输入页</a></p></body></html>';
+  let theme = '';
+  try { theme = fs.readFileSync(PUBLIC_INDEX, 'utf8').match(/\/\* DESIGN-TOKENS-BEGIN \*\/([\s\S]*?)\/\* DESIGN-TOKENS-END \*\//)?.[1] || ''; } catch { /* Keep error recovery usable even if the fallback document is absent. */ }
+  return '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light dark"><title>生成失败</title><style>' + theme + 'body{margin:0;background:var(--canvas);color:var(--ink);font:var(--fs-body)/1.6 system-ui,sans-serif;padding:8vw} a{color:var(--accent);display:inline-flex;align-items:center;min-height:44px}a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}</style><body><h1>报告生成失败</h1><p>' + safe + '</p><p><a href="/">返回账号输入页</a></p></body></html>';
 }
 
 function idsFromUrl(url) {
@@ -46,9 +48,19 @@ function openBrowser(url, spawnProcess = spawn) {
 }
 
 function createServer() {
-  return http.createServer(async (req, res) => {
+  process.env.DOTA_RUNTIME = 'http';
+  const { main } = require('../wechat-miniprogram/cloudfunctions/dotaReport');
+  const handleReport = require('./http-api').createReportHandler(main);
+  const handleUpstream = require('./web-upstream').createWebUpstream();
+  const candidateRoot = path.join(__dirname, '..', 'heybox-miniprogram', 'dist-web');
+  const webRoot = fs.existsSync(path.join(candidateRoot, 'index.html')) ? candidateRoot : null;
+  const { serveWeb } = require('./web-files');
+  const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     try {
+      if (url.pathname === '/api/dota-report') return handleReport(req, res);
+      if (await handleUpstream(req, res, url)) return;
+      if (await serveWeb(req, res, url, webRoot)) return;
       if (req.method === 'GET' && url.pathname === '/') {
         return send(res, 200, 'text/html; charset=utf-8', await fs.promises.readFile(PUBLIC_INDEX, 'utf8'));
       }
@@ -69,6 +81,9 @@ function createServer() {
       return send(res, 400, 'text/html; charset=utf-8', errorPage(error.message));
     }
   });
+  server.requestTimeout = 15000;
+  server.headersTimeout = 10000;
+  return server;
 }
 
 if (require.main === module) {

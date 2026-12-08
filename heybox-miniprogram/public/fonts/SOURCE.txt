@@ -1,0 +1,1 @@
+Noto Sans SC 700 heading subset, served locally. Downloaded 2026-10-19 from the Google Fonts CSS API (family=Noto Sans SC, weight=700, text subset of app headings). The returned asset is TrueType, 14,272 bytes. License: SIL OFL 1.1; see OFL.txt. Upstream: https://github.com/google/fonts/tree/main/ofl/notosanssc .

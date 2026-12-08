@@ -1,0 +1,86 @@
+/* 由 design/build-tokens.cjs 生成，请勿手改。源：design/tokens.json */
+:root {
+  color-scheme: light dark;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-label: 0.875rem;
+  --fs-body: 0.9375rem;
+  --fs-section: 1.125rem;
+  --fs-title: 2.25rem;
+  --fs-stat: 3.5rem;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-thumb: 6px;
+  --radius-control: 8px;
+  --radius-report: 14px;
+  --radius-dialog: 18px;
+  --motion-fast: 140ms;
+  --motion-content: 180ms;
+  --motion-dialog: 220ms;
+  --ease-out: cubic-bezier(.2,.8,.2,1);
+  --layer-sticky: 10;
+  --layer-dialog-header: 2;
+
+  /* 颜色（浅色） */
+  --canvas: #F6F7F9;
+  --surface: #FFFFFF;
+  --raised: #ECEFF3;
+  --line: #E2E6EC;
+  --control-line: #B9C2CE;
+  --ink: #0F1419;
+  --muted: #525E6E;
+  --quiet: #5E6B7B;
+  --accent: #181D26;
+  --selected: #EDF0F5;
+  --action: #BF3226;
+  --action-hover: #A5281D;
+  --on-action: #FFFFFF;
+  --positive: #147548;
+  --negative: #B82E28;
+  --win-surface: #E5F5EC;
+  --loss-surface: #FCECEB;
+  --scrim: #090B0E99;
+  --accent-hairline: rgba(24,29,38,.16);
+  --negative-veil: rgba(184,46,40,.08);
+  --negative-line: rgba(184,46,40,.26);
+  --positive-veil: rgba(20,117,72,.08);
+  --positive-line: rgba(20,117,72,.24);
+  --web-canvas: #F6F7F9;
+  --web-surface: #FFFFFF;
+  --web-raised: #ECEFF3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #090B0E;
+    --surface: #11141A;
+    --raised: #1A1F28;
+    --line: #252C37;
+    --control-line: #3D4756;
+    --ink: #F5F6F8;
+    --muted: #9CA6B5;
+    --quiet: #8893A4;
+    --accent: #E6C27A;
+    --selected: #231F17;
+    --action: #C4382B;
+    --action-hover: #CC3C2F;
+    --on-action: #FFFFFF;
+    --positive: #3DD68C;
+    --negative: #F26D6D;
+    --win-surface: #10291E;
+    --loss-surface: #2E1416;
+    --scrim: #040608cc;
+    --accent-hairline: rgba(230,194,122,.28);
+    --negative-veil: rgba(242,109,109,.10);
+    --negative-line: rgba(242,109,109,.30);
+    --positive-veil: rgba(61,214,140,.10);
+    --positive-line: rgba(61,214,140,.28);
+    --web-canvas: #090B0E;
+    --web-surface: #11141A;
+    --web-raised: #1A1F28;
+  }
+}

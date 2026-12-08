@@ -1,0 +1,15 @@
+{
+  "name": "wechat-miniprogram",
+  "version": "1.0.0",
+  "description": "这是现有 `Dota 2 开黑档案` 的原生微信小程序迁移版。它保留“输入 2–5 个账号、查询同场同阵营记录、展示头像/英雄池/年份走势、生成分享卡”的核心流程；原桌面版仍在工作区原位置，不会被本目录替换。",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "miniprogram-automator": "^0.13.0"
+  }
+}

@@ -1,0 +1,251 @@
+<view class="page" wx:if="{{!loading}}">
+  <view class="report-topline">
+    <button class="back-button" bindtap="backHome">‹ 返回</button>
+    <view class="source-badge {{sourceClass}}">{{sourceLabel}}</view>
+  </view>
+
+  <block wx:if="{{matchOnly}}">
+    <view class="report-hero match-only-hero">
+      <text class="report-title">单场复盘</text>
+      <text class="report-subtitle">输入比赛 ID，拆解双方阵容、经济输出与攻防表现。</text>
+      <view class="quick-match-row report-quick-row">
+        <input class="id-input quick-match-input" type="text" maxlength="20" value="{{matchIdInput}}" bindinput="onMatchIdInput" placeholder="数字比赛 ID" placeholder-class="placeholder" />
+        <button class="button primary quick-match-button" bindtap="queryMatchId">查询复盘</button>
+      </view>
+      <text wx:if="{{matchQueryStatus}}" class="status error">{{matchQueryStatus}}</text>
+    </view>
+    <template is="match-review" data="{{matchReview: matchReview}}" />
+  </block>
+
+  <block wx:else>
+
+  <view class="report-hero">
+    <text class="report-title">开黑档案</text>
+    <text class="report-subtitle">OpenDota 同队公开记录</text>
+    <scroll-view class="member-strip" scroll-x="true" show-scrollbar="false">
+      <block wx:for="{{members}}" wx:key="id">
+        <view class="member-chip">
+          <image wx:if="{{item.avatar}}" class="avatar" src="{{item.avatar}}" mode="aspectFill" data-index="{{index}}" binderror="onAvatarError" />
+          <view wx:else class="avatar fallback">{{item.initial}}</view>
+          <view class="member-name"><text>{{item.name}}</text><text>{{item.tag}}</text></view>
+        </view>
+      </block>
+    </scroll-view>
+  </view>
+
+  <view wx:if="{{stats.staleIds.length}}" class="boundary"><text class="boundary-title">部分缓存数据提示</text><text class="boundary-body">OpenDota 暂未返回 {{stats.staleNamesText}} 的最新场次，当前沿用上次缓存结果。</text></view>
+  <view class="boundary"><text class="boundary-title">统计范围</text><text class="boundary-body">单账号最多拉取 {{stats.historyLimit}} 场公开比赛，最早交集以本次检索范围为准。<text wx:if="{{stats.responseTruncated}}"> 共匹配 {{stats.totalSharedRecords}} 场，当前展示最新 {{stats.sharedRecords}} 场。</text></text></view>
+
+  <view wx:if="{{playerOptions.length > 2}}" class="selection-panel">
+    <view class="selection-head">
+      <view><text class="selection-title">切换统计阵容</text><text class="selection-subtitle">至少保留 2 位队友，战绩与战报卡同步更新。</text></view>
+      <button class="selection-button" bindtap="applySelection" loading="{{loading}}" disabled="{{!selectionReady}}">应用组合</button>
+    </view>
+    <view class="selection-options">
+      <block wx:for="{{playerOptions}}" wx:key="id">
+        <view class="selection-option {{item.selected ? 'selected' : ''}}" data-index="{{index}}" bindtap="togglePlayer">
+          <image wx:if="{{item.avatar}}" class="selection-avatar" src="{{item.avatar}}" mode="aspectFill" data-index="{{index}}" binderror="onOptionAvatarError" />
+          <view wx:else class="selection-avatar fallback">{{item.initial}}</view>
+          <view class="selection-copy"><text class="selection-name">{{item.name}}</text><text class="selection-tag">{{item.tag}}</text></view>
+          <view class="selection-check">{{item.selected ? '✓' : '+'}}</view>
+        </view>
+      </block>
+    </view>
+    <text wx:if="{{selectionHint}}" class="selection-hint">{{selectionHint}}</text>
+  </view>
+
+  <view class="kpi-grid">
+    <view class="kpi-card"><text class="kpi-label">并肩作战</text><text class="kpi-value">{{stats.games}} <text class="kpi-unit">场</text></text><text class="kpi-note">{{stats.conflicts ? '已排除异队 ' + stats.conflicts + ' 场' : '同场同队公开记录'}}</text></view>
+    <view class="kpi-card"><text class="kpi-label">胜率</text><text class="kpi-value green">{{stats.winrateText}}</text><text class="kpi-note">{{stats.wins}} 胜 · {{stats.losses}} 负</text></view>
+    <view class="kpi-card"><text class="kpi-label">并肩时长</text><text class="kpi-value gold">{{stats.hoursText}}</text><text class="kpi-note">{{stats.averageText}}</text></view>
+    <view class="kpi-card"><text class="kpi-label">最早交集</text><text class="kpi-value red small">{{stats.firstText}}</text><text class="kpi-note">{{stats.firstMatchText}}</text></view>
+  </view>
+
+  <view class="verdict panel">
+    <text class="verdict-title">{{stats.verdict}}</text>
+    <text class="verdict-note">基于本次公开同队战绩生成，仅供赛后回顾参考。</text>
+  </view>
+
+  <view class="panel">
+    <view class="panel-head"><view><text class="section-title">历年走势</text></view></view>
+    <scroll-view class="year-strip" scroll-x="true" show-scrollbar="false" enable-flex="true">
+      <block wx:for="{{years}}" wx:key="year">
+        <view class="year-item {{item.active ? 'active' : ''}}" data-year="{{item.year}}" bindtap="selectYear">
+          <text class="year-value">{{item.games}}</text>
+          <view class="year-track"><view class="year-fill" style="height: {{item.width}}%;"></view></view>
+          <text class="year-label">{{item.year}}</text>
+        </view>
+      </block>
+    </scroll-view>
+    <view class="year-detail" wx:if="{{yearDetail}}">
+      <text class="year-detail-title">{{yearDetail.year}} 年</text>
+      <text class="year-detail-main">{{yearDetail.games}} 场 · {{yearDetail.wins}} 胜 {{yearDetail.losses}} 负 · {{yearDetail.winrate}}</text>
+      <text class="year-detail-note">累计时长 {{yearDetail.hoursText}}</text>
+    </view>
+    <text class="empty" wx:if="{{!years.length}}">暂无年份走势记录。</text>
+  </view>
+
+  <view class="panel">
+    <view class="panel-head"><view><text class="section-title">统计口径</text></view></view>
+    <view class="signal-grid">
+      <view class="signal"><text>同场相遇（含异队）</text><text class="signal-value">{{stats.present}} 场</text></view>
+      <view class="signal"><text>同场同队</text><text class="signal-value good">{{stats.games}} 场</text></view>
+      <view class="signal"><text>含组队人数标记</text><text class="signal-value {{stats.partyKnown ? 'good' : 'warn'}}">{{stats.partyRatioText}}</text></view>
+      <view class="signal"><text>异常记录过滤</text><text class="signal-value">已排除 {{stats.invalidRows}} 条</text></view>
+    </view>
+    <text class="quality-note">「同队」指双方同场且同阵营，不等同于客户端官方组队次数，早期对局常缺少组队人数标记。</text>
+  </view>
+
+  <view class="panel power-panel">
+    <view class="panel-head"><view><text class="section-title">近期状态</text></view><text class="blame-count">{{power.targetText}}</text></view>
+    <text class="blame-intro">分胜负拆解近期同队赛后数据：赢局贡献与败局承压独立计算，缺字段场次不计分。</text>
+    <view class="window-tabs">
+      <block wx:for="{{power.windowOptions}}" wx:key="*this">
+        <button class="window-tab {{power.target == item ? 'active' : ''}}" data-window="{{item}}" bindtap="changePowerWindow">近 {{item}} 场</button>
+      </block>
+    </view>
+    <view class="power-meta"><text>最近 {{power.target}} 场 · 匹配 {{power.candidateCount}} 场</text><text>{{power.rangeText}}</text><text>{{power.wins}} 胜 · {{power.losses}} 负</text></view>
+    <view class="power-progress {{power.loading ? 'pending' : ''}}"><text>{{power.progressText}}</text><text>{{power.statusText}}</text></view>
+    <text wx:if="{{power.failureText}}" class="power-failure">{{power.failureText}}</text>
+    <view class="title-grid"><view class="title-chip"><text class="title-chip-label">赢局贡献</text><text>{{power.contributionTitle}}</text></view><view class="title-chip pressure"><text class="title-chip-label">败局承压</text><text>{{power.pressureTitle}}</text></view></view>
+    <block wx:for="{{power.rows}}" wx:key="id">
+      <view class="power-row">
+        <view class="power-rank">{{item.rank}}</view>
+        <view class="power-main"><view class="power-name-line"><text class="power-name">{{item.name}}</text><text class="power-sample">{{item.statusText}}</text></view><text class="power-basis">{{item.basisText}}</text><text class="power-stability">{{item.stabilityText}}</text><view class="power-evidence"><block wx:for="{{item.evidenceMatches}}" wx:for-item="evidenceId" wx:key="*this"><button class="evidence-button" data-matchid="{{evidenceId}}" bindtap="openMatchReview">复盘 {{evidenceId}}</button></block></view></view>
+        <view class="power-metrics"><text class="power-contribution">赢局贡献 {{item.contributionText}}</text><text class="power-denominator">{{item.contributionDenominatorText}}</text><text class="power-pressure">败局承压 {{item.pressureText}}</text><text class="power-denominator">{{item.pressureDenominatorText}}</text></view>
+      </view>
+    </block>
+    <button wx:if="{{power.retryableFailures.length}}" class="retry-button" bindtap="retryPowerFailures">重试 {{power.retryableFailures.length}} 场未拉取详情</button>
+    <text class="quality-note">{{power.note}}</text>
+  </view>
+
+  <view class="panel blame-panel">
+    <view class="panel-head"><view><text class="section-title">败局拆解</text></view><text class="blame-count">{{blame.analyzed}} / {{blame.requested}}</text></view>
+    <text class="blame-intro">结合阵亡、参战与资源转化回顾负场；非官方评分，完整局势请以录像为准。</text>
+    <view wx:if="{{blame.loading}}" class="blame-loading"><view class="loading-ring small"></view><text>{{blame.status || '正在拉取败局详情…'}}</text></view>
+    <view wx:elif="{{!blame.available}}" class="blame-empty"><text>{{blame.status || '当前阵容暂无可拆解的共同负场。'}}</text></view>
+    <block wx:else>
+      <view class="blame-summary">
+        <text class="blame-summary-kicker">汇总趋势</text>
+        <text class="blame-summary-title">{{blame.summary.text}}</text>
+        <view class="blame-summary-list">
+          <block wx:for="{{blame.summary.players}}" wx:key="accountId" wx:for-item="summaryPlayer">
+            <view class="blame-summary-item"><text class="blame-summary-name">{{summaryPlayer.name}} · {{summaryPlayer.games}} 场</text><text class="blame-summary-value">{{summaryPlayer.averageText}}</text></view>
+          </block>
+        </view>
+      </view>
+      <text wx:if="{{blame.status}}" class="power-failure">{{blame.status}}</text>
+      <block wx:for="{{blame.matches}}" wx:key="matchId" wx:for-item="blameMatch">
+        <view class="blame-match">
+          <view class="blame-match-head"><view><text class="blame-match-title">比赛 {{blameMatch.matchId}} · {{blameMatch.losingSide}}负</text><text class="blame-match-meta">{{blameMatch.dateText}} · {{blameMatch.durationText}} · {{blameMatch.scoreText}}</text></view><text class="blame-parsed">{{blameMatch.parsed ? '已解析' : '基础数据'}}</text></view>
+          <text class="blame-match-verdict">{{blameMatch.selectedVerdict}}</text>
+          <block wx:for="{{blameMatch.rows}}" wx:key="rowKey" wx:for-item="blameRow">
+            <view class="blame-row {{blameRow.known ? 'known' : ''}}">
+              <text class="blame-rank">{{blameRow.rank}}</text>
+              <view class="blame-main"><view class="blame-player-line"><text class="blame-player-name">{{blameRow.name}}</text><text wx:if="{{blameRow.known}}" class="blame-player-tag">队友</text></view><text class="blame-hero">{{blameRow.heroName}} · {{blameRow.role}} · {{blameRow.kda}}</text><text class="blame-metrics">参战 {{blameRow.participationText}} · 经济 {{blameRow.resourceShareText}} · 输出 {{blameRow.damageShareText}}</text><text wx:if="{{blameRow.noteText}}" class="blame-note">承压点：{{blameRow.noteText}}</text><text wx:if="{{blameRow.strengthText}}" class="blame-strength">亮点：{{blameRow.strengthText}}</text></view>
+              <view class="blame-score"><text class="blame-score-value">{{blameRow.blamePctText}}</text><text class="blame-score-label">{{blameRow.verdict}}</text></view>
+            </view>
+          </block>
+        </view>
+      </block>
+      <view wx:if="{{blame.failures.length}}" class="power-failure"><block wx:for="{{blame.failures}}" wx:key="matchId" wx:for-item="blameFailure"><text>比赛 {{blameFailure.matchId}}：{{blameFailure.message}}</text></block></view>
+    </block>
+    <text class="quality-note">{{blame.note}}</text>
+  </view>
+
+  <view class="panel quick-match-panel report-quick-panel">
+    <view class="panel-head"><view><text class="section-title">单场复盘</text></view></view>
+    <view class="quick-match-row report-quick-row"><input class="id-input quick-match-input" type="text" maxlength="20" value="{{matchIdInput}}" bindinput="onMatchIdInput" placeholder="数字比赛 ID" placeholder-class="placeholder" /><button class="button primary quick-match-button" bindtap="queryMatchId">查看复盘</button></view>
+    <text wx:if="{{matchQueryStatus}}" class="status error">{{matchQueryStatus}}</text>
+  </view>
+
+  <template is="match-review" data="{{matchReview: matchReview}}" />
+
+  <view class="panel">
+    <view class="panel-head"><view><text class="section-title">招牌英雄</text></view></view>
+    <view class="hero-columns">
+      <block wx:for="{{heroColumns}}" wx:key="id">
+        <view class="hero-column">
+          <view class="hero-column-head">
+            <image wx:if="{{item.avatar}}" class="column-avatar" src="{{item.avatar}}" mode="aspectFill" data-index="{{index}}" binderror="onColumnAvatarError" />
+            <view wx:else class="column-avatar fallback">{{item.initial}}</view>
+            <view><text class="column-name">{{item.name}}</text><text class="column-count">{{item.games}} 场共同对局</text></view>
+          </view>
+            <block wx:for="{{item.heroes}}" wx:for-item="hero" wx:key="key">
+            <view class="hero-row">
+              <image wx:if="{{hero.image}}" class="hero-image" src="{{hero.image}}" mode="aspectFill" data-key="{{hero.key}}" binderror="onHeroError" />
+              <view wx:else class="hero-image fallback">?</view>
+              <view class="hero-copy"><text class="hero-name">{{hero.name}}</text><text class="hero-avg">场均 {{hero.avg}} · {{hero.rolesText}}</text></view>
+              <text class="hero-stat">{{hero.games}} 场<text class="hero-win"> {{hero.winrate}}</text></text>
+            </view>
+          </block>
+          <text class="empty" wx:if="{{!item.heroes.length}}">暂无英雄样本</text>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="split-grid">
+    <view class="panel compact-panel">
+      <text class="section-title">最早同队记录</text>
+      <block wx:for="{{timeline}}" wx:key="key">
+        <view class="timeline-row" data-matchid="{{item.matchId}}" bindtap="openMatchReview">
+          <text class="timeline-index">{{item.index}}</text>
+          <view class="timeline-main"><text class="timeline-date">{{item.date}}</text><text class="timeline-match">比赛 {{item.matchId}} · {{item.durationText}}</text><view class="timeline-heroes"><block wx:for="{{item.heroes}}" wx:for-item="hero" wx:key="key"><image wx:if="{{hero.image}}" src="{{hero.image}}" class="mini-hero" mode="aspectFill" /><view wx:else class="mini-hero fallback">?</view></block></view></view>
+          <text class="timeline-result {{item.resultClass}}">{{item.result}}</text>
+        </view>
+      </block>
+      <text class="empty" wx:if="{{!timeline.length}}">暂无共同对局记录。</text>
+    </view>
+    <view class="panel compact-panel">
+      <text class="section-title">连胜与连败</text>
+      <view class="streak"><text>最长连胜</text><text class="streak-value good">{{streaks.win.text}}</text></view>
+      <view class="streak"><text>最长连败</text><text class="streak-value warn">{{streaks.loss.text}}</text></view>
+      <view class="streak"><text>最近一场</text><text class="streak-value">{{stats.latestText}}</text></view>
+    </view>
+  </view>
+
+  <view class="share-bar">
+    <view><text class="share-title">生成战报分享卡</text><text class="share-subtitle">汇总共同场次、胜率与招牌英雄，隐去账号 ID。</text></view>
+    <button class="share-button" bindtap="createShareCard" loading="{{share.busy}}">生成图片</button>
+  </view>
+
+  <text wx:if="{{share.status && !share.visible}}" class="quality-note">{{share.status}}</text>
+
+  <view class="boundary"><text class="boundary-title">数据来源</text><text class="boundary-body">{{stats.sourceText}} · 更新于 {{stats.fetchedText}}。页面隐去账号 ID；头像加载失败时显示昵称首字。</text></view>
+
+  </block>
+</view>
+
+<template name="match-review">
+  <view wx:if="{{matchReview.visible}}" class="panel match-review-panel">
+    <view class="panel-head match-review-head"><view><text class="section-title">比赛 {{matchReview.matchId}}</text></view><button class="close-review-button" bindtap="closeMatchReview">×</button></view>
+    <view wx:if="{{matchReview.loading}}" class="blame-loading"><view class="loading-ring small"></view><text>正在拉取比赛详情…</text></view>
+    <view wx:elif="{{matchReview.error}}" class="blame-empty"><text>{{matchReview.error}}</text></view>
+    <block wx:elif="{{matchReview.review}}">
+      <view class="match-overview"><text>{{matchReview.review.dateText}} · {{matchReview.review.durationText}}</text><text>{{matchReview.review.winnerText}}胜 · {{matchReview.review.scoreText}}</text><text>{{matchReview.review.gameModeText}} · {{matchReview.review.lobbyText}}</text></view>
+      <view class="match-quality {{matchReview.review.quality.status}}"><text class="match-quality-title">数据完整度</text><text>{{matchReview.review.quality.text}}</text><text wx:if="{{matchReview.review.quality.gapsText}}">缺失字段：{{matchReview.review.quality.gapsText}}</text></view>
+      <view class="match-selection"><text class="match-selection-title">阵容分布</text><text>{{matchReview.review.selected.text}}</text></view>
+      <block wx:for="{{matchReview.review.teams}}" wx:key="side">
+        <view class="review-team {{item.winner ? 'winner' : 'loser'}}"><view class="review-team-head"><text>{{item.sideText}} · {{item.resultText}}</text><text>{{item.players.length}} 人</text></view>
+          <block wx:for="{{item.players}}" wx:for-item="reviewPlayer" wx:key="rowKey">
+            <view class="review-player {{reviewPlayer.known ? 'known' : ''}}"><view class="review-player-head"><text class="review-player-name">{{reviewPlayer.name}}</text><text class="review-player-tag">{{reviewPlayer.known ? '队友' : '路人'}}</text></view><text class="review-player-meta">{{reviewPlayer.heroName}} · {{reviewPlayer.role}} · {{reviewPlayer.kda}} · 参战 {{reviewPlayer.participationText}}</text><text class="review-player-metrics">GPM {{reviewPlayer.gpmText}} · XPM {{reviewPlayer.xpmText}} · 净资产 {{reviewPlayer.netWorthText}} · 伤害 {{reviewPlayer.damageText}} · 建筑 {{reviewPlayer.towerText}}</text><view class="review-score-line"><text wx:if="{{item.winner}}">赢局贡献：{{reviewPlayer.contributionText}}</text><text wx:else>败局承压：{{reviewPlayer.pressureText}}</text></view><text wx:if="{{reviewPlayer.contributionBasisText}}" class="review-note good">亮点：{{reviewPlayer.contributionBasisText}}</text><text wx:if="{{reviewPlayer.pressureBasisText}}" class="review-note warn">承压：{{reviewPlayer.pressureBasisText}}</text><text wx:if="{{reviewPlayer.gapsText}}" class="review-note">缺失字段：{{reviewPlayer.gapsText}}</text></view>
+          </block>
+        </view>
+      </block>
+      <text class="quality-note">赢局贡献越高越亮眼，败局承压越低越稳健（0–100 分，非官方评分，不作为责任判定依据）。</text>
+    </block>
+  </view>
+</template>
+
+<view wx:if="{{loading}}" class="loading-page"><view class="loading-ring"></view><text>正在生成开黑档案…</text></view>
+
+<canvas wx:if="{{share.canvasReady}}" type="2d" id="shareCanvas" class="share-canvas" style="width: 750px; height: 1000px;"></canvas>
+<view wx:if="{{share.visible}}" class="share-layer" catchtap="closeShare">
+  <view class="share-sheet" catchtap="noop">
+    <view class="share-head"><text>战报分享卡</text><button class="close-button" bindtap="closeShare">×</button></view>
+    <image class="share-preview" src="{{share.path}}" mode="widthFix" />
+    <text class="share-status">{{share.status}}</text>
+    <button class="save-button" bindtap="saveShare">保存到相册</button>
+  </view>
+</view>

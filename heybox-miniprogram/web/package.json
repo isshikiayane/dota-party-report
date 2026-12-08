@@ -1,0 +1,6 @@
+{
+  "name": "heybox-browser-adapter",
+  "private": true,
+  "type": "module",
+  "dependencies": { "html-to-image": "1.11.13" }
+}

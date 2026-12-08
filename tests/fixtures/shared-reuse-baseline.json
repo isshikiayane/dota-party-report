@@ -1,0 +1,612 @@
+{
+  "parsers": [
+    [
+      {
+        "value": "1"
+      },
+      {
+        "value": "1"
+      },
+      {
+        "value": "4294967295"
+      },
+      {
+        "value": "1"
+      },
+      {
+        "value": "4294967295"
+      },
+      {
+        "value": "123456"
+      },
+      {
+        "value": "123456"
+      },
+      {
+        "error": "账号 ID 超出有效范围"
+      },
+      {
+        "error": "无法识别账号：-123456"
+      },
+      {
+        "error": "账号 ID 超出有效范围"
+      },
+      {
+        "error": "账号 ID 超出有效范围"
+      },
+      {
+        "error": "账号 ID 超出有效范围"
+      },
+      {
+        "error": "无法识别账号：abc123456xyz"
+      },
+      {
+        "error": "无法识别账号：100000000000000000000123456"
+      },
+      {
+        "error": "无法识别账号："
+      }
+    ],
+    [
+      {
+        "value": "1"
+      },
+      {
+        "value": "1"
+      },
+      {
+        "value": "4294967295"
+      },
+      {
+        "value": "1"
+      },
+      {
+        "value": "4294967295"
+      },
+      {
+        "value": "123456"
+      },
+      {
+        "value": "123456"
+      },
+      {
+        "error": "账号 ID 超出有效范围"
+      },
+      {
+        "error": "无法识别账号：-123456"
+      },
+      {
+        "error": "账号 ID 超出有效范围"
+      },
+      {
+        "error": "账号 ID 超出有效范围"
+      },
+      {
+        "error": "账号 ID 超出有效范围"
+      },
+      {
+        "error": "无法识别账号：abc123456xyz"
+      },
+      {
+        "error": "无法识别账号：100000000000000000000123456"
+      },
+      {
+        "error": "无法识别账号："
+      }
+    ],
+    [
+      {
+        "value": "1"
+      },
+      {
+        "value": "1"
+      },
+      {
+        "value": "4294967295"
+      },
+      {
+        "value": "1"
+      },
+      {
+        "value": "4294967295"
+      },
+      {
+        "value": "123456"
+      },
+      {
+        "value": "123456"
+      },
+      {
+        "error": "账号 ID 超出有效范围"
+      },
+      {
+        "error": "无法识别账号：-123456"
+      },
+      {
+        "error": "账号 ID 超出有效范围"
+      },
+      {
+        "error": "账号 ID 超出有效范围"
+      },
+      {
+        "error": "账号 ID 超出有效范围"
+      },
+      {
+        "error": "无法识别账号：abc123456xyz"
+      },
+      {
+        "error": "无法识别账号：100000000000000000000123456"
+      },
+      {
+        "error": "无法识别账号："
+      }
+    ]
+  ],
+  "entrypoints": [
+    {
+      "error": "请输入2–5个不同的Dota账号ID"
+    },
+    {
+      "error": "请输入 2–5 个不同的 Dota 账号 ID"
+    },
+    {
+      "ok": false,
+      "message": "账号不能重复。"
+    },
+    {
+      "ok": true,
+      "values": [
+        "101",
+        "102"
+      ]
+    }
+  ],
+  "reports": [
+    [
+      {
+        "meta": {
+          "source": "OpenDota public API",
+          "fetched_at": "2026-10-17T00:00:00.000Z",
+          "api_query": "GET /players/{account_id} and GET /players/{account_id}/matches?significant=0&limit=10000",
+          "selected_history_rows": 10,
+          "canonical_matches": 4,
+          "shared_records": 4,
+          "invalid_rows_excluded": 2,
+          "profile_verified": 1,
+          "default_selected": [
+            "102"
+          ]
+        },
+        "ids": [
+          "101",
+          "102"
+        ],
+        "players": {
+          "101": {
+            "id": "101",
+            "tag": "PLAYER 01",
+            "accent": "cyan",
+            "name": "Alpha",
+            "avatar": "",
+            "steamid": "76561197960265829",
+            "profileurl": "https://example.test/profile",
+            "apiStatus": 200,
+            "sourceName": "Alpha"
+          },
+          "102": {
+            "id": "102",
+            "tag": "PLAYER 02",
+            "accent": "violet",
+            "name": "Account 102",
+            "avatar": "",
+            "steamid": "",
+            "profileurl": "",
+            "apiStatus": 404,
+            "sourceName": null
+          }
+        },
+        "heroes": {
+          "1": {
+            "id": 1,
+            "name": "敌法师",
+            "slug": "antimage",
+            "roles": [
+              "Carry"
+            ]
+          }
+        },
+        "matches": [
+          {
+            "match_id": "1",
+            "start_time": 1700000001,
+            "duration": 1800,
+            "radiant_win": false,
+            "players": {
+              "101": {
+                "player_slot": 0,
+                "radiant": true,
+                "hero_id": 1,
+                "kills": 3,
+                "deaths": 2,
+                "assists": 8,
+                "partySize": 2,
+                "radiant_win": false
+              },
+              "102": {
+                "player_slot": 1,
+                "radiant": true,
+                "hero_id": 1,
+                "kills": 3,
+                "deaths": 2,
+                "assists": 8,
+                "partySize": 2,
+                "radiant_win": false
+              }
+            }
+          },
+          {
+            "match_id": "2",
+            "start_time": 1700000002,
+            "duration": 1800,
+            "radiant_win": true,
+            "players": {
+              "101": {
+                "player_slot": 0,
+                "radiant": true,
+                "hero_id": 1,
+                "kills": 3,
+                "deaths": 2,
+                "assists": 8,
+                "partySize": 2,
+                "radiant_win": true
+              },
+              "102": {
+                "player_slot": 1,
+                "radiant": true,
+                "hero_id": 1,
+                "kills": 3,
+                "deaths": 2,
+                "assists": 8,
+                "partySize": 2,
+                "radiant_win": true
+              }
+            }
+          },
+          {
+            "match_id": "3",
+            "start_time": 1700000003,
+            "duration": 1800,
+            "radiant_win": false,
+            "players": {
+              "101": {
+                "player_slot": 0,
+                "radiant": true,
+                "hero_id": 1,
+                "kills": 3,
+                "deaths": 2,
+                "assists": 8,
+                "partySize": 2,
+                "radiant_win": false
+              },
+              "102": {
+                "player_slot": 128,
+                "radiant": false,
+                "hero_id": 1,
+                "kills": 3,
+                "deaths": 2,
+                "assists": 8,
+                "partySize": 2,
+                "radiant_win": false
+              }
+            }
+          },
+          {
+            "match_id": "4",
+            "start_time": 1700000004,
+            "duration": 1800,
+            "radiant_win": true,
+            "players": {
+              "101": {
+                "player_slot": 0,
+                "radiant": true,
+                "hero_id": 1,
+                "kills": 3,
+                "deaths": 2,
+                "assists": 8,
+                "partySize": 2,
+                "radiant_win": true
+              },
+              "102": {
+                "player_slot": 1,
+                "radiant": true,
+                "hero_id": 1,
+                "kills": 3,
+                "deaths": 2,
+                "assists": 8,
+                "partySize": 2,
+                "radiant_win": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "meta": {
+          "source": "OpenDota public API",
+          "fetched_at": "2026-10-17T00:00:00.000Z",
+          "api_query": "GET /players/{account_id} and GET /players/{account_id}/matches?significant=0&limit=10000",
+          "selected_history_rows": 2,
+          "canonical_matches": 0,
+          "shared_records": 0,
+          "invalid_rows_excluded": 2,
+          "profile_verified": 1,
+          "default_selected": [
+            "102"
+          ]
+        },
+        "ids": [
+          "101",
+          "102"
+        ],
+        "players": {
+          "101": {
+            "id": "101",
+            "tag": "PLAYER 01",
+            "accent": "cyan",
+            "name": "Alpha",
+            "avatar": "",
+            "steamid": "76561197960265829",
+            "profileurl": "https://example.test/profile",
+            "apiStatus": 200,
+            "sourceName": "Alpha"
+          },
+          "102": {
+            "id": "102",
+            "tag": "PLAYER 02",
+            "accent": "violet",
+            "name": "Account 102",
+            "avatar": "",
+            "steamid": "",
+            "profileurl": "",
+            "apiStatus": 404,
+            "sourceName": null
+          }
+        },
+        "heroes": {
+          "1": {
+            "id": 1,
+            "name": "敌法师",
+            "slug": "antimage",
+            "roles": [
+              "Carry"
+            ]
+          }
+        },
+        "matches": []
+      },
+      "15f2e5eb90ee5b56c3235945b8dce86b6ce6e848ccc5c3a3d340e865e22e63c2"
+    ],
+    [
+      {
+        "meta": {
+          "source": "OpenDota public API",
+          "fetched_at": "2026-10-17T00:00:00.000Z",
+          "api_query": "GET /players/{account_id} and GET /players/{account_id}/matches?significant=0&limit=10000",
+          "selected_history_rows": 10,
+          "canonical_matches": 4,
+          "shared_records": 4,
+          "invalid_rows_excluded": 2,
+          "profile_verified": 1,
+          "default_selected": [
+            "102"
+          ],
+          "cache_hits": 1,
+          "stale_ids": [
+            "101"
+          ],
+          "match_limit": 10000
+        },
+        "ids": [
+          "101",
+          "102"
+        ],
+        "players": {
+          "101": {
+            "id": "101",
+            "tag": "PLAYER 01",
+            "accent": "red",
+            "name": "Alpha",
+            "avatar": "",
+            "apiStatus": 200
+          },
+          "102": {
+            "id": "102",
+            "tag": "PLAYER 02",
+            "accent": "gold",
+            "name": "Account 102",
+            "avatar": "",
+            "apiStatus": 404
+          }
+        },
+        "heroes": {
+          "1": {
+            "id": 1,
+            "name": "敌法师",
+            "slug": "antimage",
+            "roles": [
+              "Carry"
+            ]
+          }
+        },
+        "matches": [
+          {
+            "match_id": "1",
+            "start_time": 1700000001,
+            "duration": 1800,
+            "radiant_win": false,
+            "players": {
+              "101": {
+                "player_slot": 0,
+                "radiant": true,
+                "hero_id": 1,
+                "kills": 3,
+                "deaths": 2,
+                "assists": 8,
+                "partySize": 2,
+                "radiant_win": false
+              },
+              "102": {
+                "player_slot": 1,
+                "radiant": true,
+                "hero_id": 1,
+                "kills": 3,
+                "deaths": 2,
+                "assists": 8,
+                "partySize": 2,
+                "radiant_win": false
+              }
+            }
+          },
+          {
+            "match_id": "2",
+            "start_time": 1700000002,
+            "duration": 1800,
+            "radiant_win": true,
+            "players": {
+              "101": {
+                "player_slot": 0,
+                "radiant": true,
+                "hero_id": 1,
+                "kills": 3,
+                "deaths": 2,
+                "assists": 8,
+                "partySize": 2,
+                "radiant_win": true
+              },
+              "102": {
+                "player_slot": 1,
+                "radiant": true,
+                "hero_id": 1,
+                "kills": 3,
+                "deaths": 2,
+                "assists": 8,
+                "partySize": 2,
+                "radiant_win": true
+              }
+            }
+          },
+          {
+            "match_id": "3",
+            "start_time": 1700000003,
+            "duration": 1800,
+            "radiant_win": false,
+            "players": {
+              "101": {
+                "player_slot": 0,
+                "radiant": true,
+                "hero_id": 1,
+                "kills": 3,
+                "deaths": 2,
+                "assists": 8,
+                "partySize": 2,
+                "radiant_win": false
+              },
+              "102": {
+                "player_slot": 128,
+                "radiant": false,
+                "hero_id": 1,
+                "kills": 3,
+                "deaths": 2,
+                "assists": 8,
+                "partySize": 2,
+                "radiant_win": false
+              }
+            }
+          },
+          {
+            "match_id": "4",
+            "start_time": 1700000004,
+            "duration": 1800,
+            "radiant_win": true,
+            "players": {
+              "101": {
+                "player_slot": 0,
+                "radiant": true,
+                "hero_id": 1,
+                "kills": 3,
+                "deaths": 2,
+                "assists": 8,
+                "partySize": 2,
+                "radiant_win": true
+              },
+              "102": {
+                "player_slot": 1,
+                "radiant": true,
+                "hero_id": 1,
+                "kills": 3,
+                "deaths": 2,
+                "assists": 8,
+                "partySize": 2,
+                "radiant_win": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "meta": {
+          "source": "OpenDota public API",
+          "fetched_at": "2026-10-17T00:00:00.000Z",
+          "api_query": "GET /players/{account_id} and GET /players/{account_id}/matches?significant=0&limit=10000",
+          "selected_history_rows": 2,
+          "canonical_matches": 0,
+          "shared_records": 0,
+          "invalid_rows_excluded": 2,
+          "profile_verified": 1,
+          "default_selected": [
+            "102"
+          ],
+          "cache_hits": 1,
+          "stale_ids": [
+            "101"
+          ],
+          "match_limit": 10000
+        },
+        "ids": [
+          "101",
+          "102"
+        ],
+        "players": {
+          "101": {
+            "id": "101",
+            "tag": "PLAYER 01",
+            "accent": "red",
+            "name": "Alpha",
+            "avatar": "",
+            "apiStatus": 200
+          },
+          "102": {
+            "id": "102",
+            "tag": "PLAYER 02",
+            "accent": "gold",
+            "name": "Account 102",
+            "avatar": "",
+            "apiStatus": 404
+          }
+        },
+        "heroes": {
+          "1": {
+            "id": 1,
+            "name": "敌法师",
+            "slug": "antimage",
+            "roles": [
+              "Carry"
+            ]
+          }
+        },
+        "matches": []
+      },
+      "6306d84285cf2d7ee037760a8c4fb824d8107e789edcd95313ccf0fe998f46ef"
+    ]
+  ]
+}

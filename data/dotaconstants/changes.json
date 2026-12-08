@@ -1,0 +1,1183 @@
+{
+  "commit": "5c0242df9057848fa2036ca3fafe9f2bd4508163",
+  "added": [],
+  "removed": [],
+  "changed": [
+    {
+      "id": "1",
+      "name": "npc_dota_hero_antimage",
+      "fields": [
+        {
+          "field": "base_health_regen",
+          "before": 1,
+          "after": 1.5
+        },
+        {
+          "field": "base_agi",
+          "before": 24,
+          "after": 25
+        },
+        {
+          "field": "move_speed",
+          "before": 310,
+          "after": 315
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "name": "npc_dota_hero_axe",
+      "fields": [
+        {
+          "field": "base_health_regen",
+          "before": 2.5,
+          "after": 2
+        },
+        {
+          "field": "base_agi",
+          "before": 20,
+          "after": 18
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "name": "npc_dota_hero_bane",
+      "fields": [
+        {
+          "field": "base_armor",
+          "before": 1,
+          "after": 0
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "name": "npc_dota_hero_drow_ranger",
+      "fields": [
+        {
+          "field": "base_agi",
+          "before": 22,
+          "after": 24
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "name": "npc_dota_hero_earthshaker",
+      "fields": [
+        {
+          "field": "base_mana_regen",
+          "before": 0,
+          "after": 0.25
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "name": "npc_dota_hero_juggernaut",
+      "fields": [
+        {
+          "field": "move_speed",
+          "before": 300,
+          "after": 305
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "name": "npc_dota_hero_morphling",
+      "fields": [
+        {
+          "field": "base_str",
+          "before": 23,
+          "after": 16
+        },
+        {
+          "field": "base_agi",
+          "before": 24,
+          "after": 33
+        },
+        {
+          "field": "agi_gain",
+          "before": 3.9,
+          "after": 4.2
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "name": "npc_dota_hero_nevermore",
+      "fields": [
+        {
+          "field": "base_int",
+          "before": 18,
+          "after": 16
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "name": "npc_dota_hero_puck",
+      "fields": [
+        {
+          "field": "agi_gain",
+          "before": 2.3,
+          "after": 2.1
+        }
+      ]
+    },
+    {
+      "id": "14",
+      "name": "npc_dota_hero_pudge",
+      "fields": [
+        {
+          "field": "base_agi",
+          "before": 11,
+          "after": 13
+        }
+      ]
+    },
+    {
+      "id": "15",
+      "name": "npc_dota_hero_razor",
+      "fields": [
+        {
+          "field": "base_attack_time",
+          "before": 100,
+          "after": 110
+        }
+      ]
+    },
+    {
+      "id": "16",
+      "name": "npc_dota_hero_sand_king",
+      "fields": [
+        {
+          "field": "str_gain",
+          "before": 2.3,
+          "after": 2.5
+        },
+        {
+          "field": "base_attack_time",
+          "before": 110,
+          "after": 100
+        }
+      ]
+    },
+    {
+      "id": "17",
+      "name": "npc_dota_hero_storm_spirit",
+      "fields": [
+        {
+          "field": "base_attack_time",
+          "before": 115,
+          "after": 110
+        }
+      ]
+    },
+    {
+      "id": "19",
+      "name": "npc_dota_hero_tiny",
+      "fields": [
+        {
+          "field": "base_health_regen",
+          "before": 2,
+          "after": 1
+        },
+        {
+          "field": "int_gain",
+          "before": 2.2,
+          "after": 2.4
+        },
+        {
+          "field": "base_attack_time",
+          "before": 90,
+          "after": 85
+        }
+      ]
+    },
+    {
+      "id": "20",
+      "name": "npc_dota_hero_vengefulspirit",
+      "fields": [
+        {
+          "field": "base_health_regen",
+          "before": 0.25,
+          "after": 0.75
+        }
+      ]
+    },
+    {
+      "id": "21",
+      "name": "npc_dota_hero_windrunner",
+      "fields": [
+        {
+          "field": "base_health_regen",
+          "before": 0.25,
+          "after": 0.75
+        },
+        {
+          "field": "base_agi",
+          "before": 17,
+          "after": 20
+        }
+      ]
+    },
+    {
+      "id": "25",
+      "name": "npc_dota_hero_lina",
+      "fields": [
+        {
+          "field": "base_agi",
+          "before": 23,
+          "after": 21
+        },
+        {
+          "field": "base_int",
+          "before": 30,
+          "after": 28
+        }
+      ]
+    },
+    {
+      "id": "27",
+      "name": "npc_dota_hero_shadow_shaman",
+      "fields": [
+        {
+          "field": "int_gain",
+          "before": 3.5,
+          "after": 3.3
+        }
+      ]
+    },
+    {
+      "id": "28",
+      "name": "npc_dota_hero_slardar",
+      "fields": [
+        {
+          "field": "base_health_regen",
+          "before": 0.5,
+          "after": 0.25
+        }
+      ]
+    },
+    {
+      "id": "29",
+      "name": "npc_dota_hero_tidehunter",
+      "fields": [
+        {
+          "field": "base_mana_regen",
+          "before": 0.5,
+          "after": 0
+        },
+        {
+          "field": "base_str",
+          "before": 26,
+          "after": 25
+        }
+      ]
+    },
+    {
+      "id": "37",
+      "name": "npc_dota_hero_warlock",
+      "fields": [
+        {
+          "field": "base_attack_time",
+          "before": 90,
+          "after": 95
+        }
+      ]
+    },
+    {
+      "id": "38",
+      "name": "npc_dota_hero_beastmaster",
+      "fields": [
+        {
+          "field": "base_str",
+          "before": 25,
+          "after": 24
+        },
+        {
+          "field": "base_attack_time",
+          "before": 100,
+          "after": 90
+        }
+      ]
+    },
+    {
+      "id": "39",
+      "name": "npc_dota_hero_queenofpain",
+      "fields": [
+        {
+          "field": "base_agi",
+          "before": 22,
+          "after": 20
+        }
+      ]
+    },
+    {
+      "id": "40",
+      "name": "npc_dota_hero_venomancer",
+      "fields": [
+        {
+          "field": "int_gain",
+          "before": 1.8,
+          "after": 1.9
+        }
+      ]
+    },
+    {
+      "id": "42",
+      "name": "npc_dota_hero_skeleton_king",
+      "fields": [
+        {
+          "field": "base_attack_min",
+          "before": 38,
+          "after": 40
+        },
+        {
+          "field": "base_attack_max",
+          "before": 40,
+          "after": 42
+        },
+        {
+          "field": "int_gain",
+          "before": 1.6,
+          "after": 1.4
+        },
+        {
+          "field": "attack_rate",
+          "before": 1.7,
+          "after": 1.8
+        }
+      ]
+    },
+    {
+      "id": "43",
+      "name": "npc_dota_hero_death_prophet",
+      "fields": [
+        {
+          "field": "agi_gain",
+          "before": 2,
+          "after": 2.3
+        }
+      ]
+    },
+    {
+      "id": "44",
+      "name": "npc_dota_hero_phantom_assassin",
+      "fields": [
+        {
+          "field": "base_agi",
+          "before": 21,
+          "after": 22
+        },
+        {
+          "field": "str_gain",
+          "before": 2,
+          "after": 2.2
+        }
+      ]
+    },
+    {
+      "id": "45",
+      "name": "npc_dota_hero_pugna",
+      "fields": [
+        {
+          "field": "base_mana_regen",
+          "before": 0.5,
+          "after": 0.75
+        },
+        {
+          "field": "base_int",
+          "before": 26,
+          "after": 27
+        }
+      ]
+    },
+    {
+      "id": "46",
+      "name": "npc_dota_hero_templar_assassin",
+      "fields": [
+        {
+          "field": "move_speed",
+          "before": 310,
+          "after": 315
+        }
+      ]
+    },
+    {
+      "id": "52",
+      "name": "npc_dota_hero_leshrac",
+      "fields": [
+        {
+          "field": "str_gain",
+          "before": 2.8,
+          "after": 2.5
+        }
+      ]
+    },
+    {
+      "id": "54",
+      "name": "npc_dota_hero_life_stealer",
+      "fields": [
+        {
+          "field": "base_attack_min",
+          "before": 26,
+          "after": 23
+        },
+        {
+          "field": "base_attack_max",
+          "before": 32,
+          "after": 29
+        }
+      ]
+    },
+    {
+      "id": "55",
+      "name": "npc_dota_hero_dark_seer",
+      "fields": [
+        {
+          "field": "base_health_regen",
+          "before": 1,
+          "after": 1.5
+        },
+        {
+          "field": "base_int",
+          "before": 22,
+          "after": 23
+        }
+      ]
+    },
+    {
+      "id": "57",
+      "name": "npc_dota_hero_omniknight",
+      "fields": [
+        {
+          "field": "base_int",
+          "before": 16,
+          "after": 18
+        }
+      ]
+    },
+    {
+      "id": "59",
+      "name": "npc_dota_hero_huskar",
+      "fields": [
+        {
+          "field": "base_health_regen",
+          "before": 0.25,
+          "after": 0
+        },
+        {
+          "field": "base_str",
+          "before": 23,
+          "after": 22
+        },
+        {
+          "field": "str_gain",
+          "before": 3.3,
+          "after": 3.4
+        }
+      ]
+    },
+    {
+      "id": "60",
+      "name": "npc_dota_hero_night_stalker",
+      "fields": [
+        {
+          "field": "base_health_regen",
+          "before": 1.5,
+          "after": 0.25
+        }
+      ]
+    },
+    {
+      "id": "61",
+      "name": "npc_dota_hero_broodmother",
+      "fields": [
+        {
+          "field": "base_agi",
+          "before": 18,
+          "after": 20
+        }
+      ]
+    },
+    {
+      "id": "64",
+      "name": "npc_dota_hero_jakiro",
+      "fields": [
+        {
+          "field": "base_int",
+          "before": 25,
+          "after": 26
+        },
+        {
+          "field": "str_gain",
+          "before": 2.5,
+          "after": 2.6
+        },
+        {
+          "field": "int_gain",
+          "before": 3,
+          "after": 3.3
+        }
+      ]
+    },
+    {
+      "id": "65",
+      "name": "npc_dota_hero_batrider",
+      "fields": [
+        {
+          "field": "base_armor",
+          "before": 2,
+          "after": 1
+        },
+        {
+          "field": "int_gain",
+          "before": 2.9,
+          "after": 3.2
+        },
+        {
+          "field": "move_speed",
+          "before": 320,
+          "after": 310
+        }
+      ]
+    },
+    {
+      "id": "66",
+      "name": "npc_dota_hero_chen",
+      "fields": [
+        {
+          "field": "str_gain",
+          "before": 2,
+          "after": 2.2
+        }
+      ]
+    },
+    {
+      "id": "67",
+      "name": "npc_dota_hero_spectre",
+      "fields": [
+        {
+          "field": "base_str",
+          "before": 21,
+          "after": 22
+        },
+        {
+          "field": "base_agi",
+          "before": 26,
+          "after": 29
+        },
+        {
+          "field": "str_gain",
+          "before": 2.4,
+          "after": 2.3
+        },
+        {
+          "field": "agi_gain",
+          "before": 2.4,
+          "after": 2.3
+        }
+      ]
+    },
+    {
+      "id": "69",
+      "name": "npc_dota_hero_doom_bringer",
+      "fields": [
+        {
+          "field": "base_armor",
+          "before": 2,
+          "after": 1
+        },
+        {
+          "field": "int_gain",
+          "before": 1.9,
+          "after": 2.1
+        },
+        {
+          "field": "attack_range",
+          "before": 200,
+          "after": 175
+        }
+      ]
+    },
+    {
+      "id": "72",
+      "name": "npc_dota_hero_gyrocopter",
+      "fields": [
+        {
+          "field": "night_vision",
+          "before": 800,
+          "after": 1000
+        }
+      ]
+    },
+    {
+      "id": "73",
+      "name": "npc_dota_hero_alchemist",
+      "fields": [
+        {
+          "field": "base_agi",
+          "before": 22,
+          "after": 19
+        },
+        {
+          "field": "move_speed",
+          "before": 295,
+          "after": 290
+        }
+      ]
+    },
+    {
+      "id": "74",
+      "name": "npc_dota_hero_invoker",
+      "fields": [
+        {
+          "field": "base_int",
+          "before": 20,
+          "after": 22
+        },
+        {
+          "field": "move_speed",
+          "before": 285,
+          "after": 280
+        }
+      ]
+    },
+    {
+      "id": "76",
+      "name": "npc_dota_hero_obsidian_destroyer",
+      "fields": [
+        {
+          "field": "base_attack_min",
+          "before": 19,
+          "after": 23
+        },
+        {
+          "field": "base_attack_max",
+          "before": 31,
+          "after": 32
+        }
+      ]
+    },
+    {
+      "id": "81",
+      "name": "npc_dota_hero_chaos_knight",
+      "fields": [
+        {
+          "field": "base_attack_min",
+          "before": 29,
+          "after": 32
+        },
+        {
+          "field": "base_attack_max",
+          "before": 49,
+          "after": 52
+        }
+      ]
+    },
+    {
+      "id": "82",
+      "name": "npc_dota_hero_meepo",
+      "fields": [
+        {
+          "field": "str_gain",
+          "before": 2.2,
+          "after": 2
+        },
+        {
+          "field": "move_speed",
+          "before": 315,
+          "after": 310
+        }
+      ]
+    },
+    {
+      "id": "83",
+      "name": "npc_dota_hero_treant",
+      "fields": [
+        {
+          "field": "base_int",
+          "before": 20,
+          "after": 17
+        },
+        {
+          "field": "base_attack_time",
+          "before": 100,
+          "after": 90
+        }
+      ]
+    },
+    {
+      "id": "84",
+      "name": "npc_dota_hero_ogre_magi",
+      "fields": [
+        {
+          "field": "base_str",
+          "before": 25,
+          "after": 26
+        },
+        {
+          "field": "str_gain",
+          "before": 4.2,
+          "after": 4
+        }
+      ]
+    },
+    {
+      "id": "85",
+      "name": "npc_dota_hero_undying",
+      "fields": [
+        {
+          "field": "base_health_regen",
+          "before": -0.25,
+          "after": -0.5
+        },
+        {
+          "field": "base_mana_regen",
+          "before": 0.25,
+          "after": 0.5
+        },
+        {
+          "field": "move_speed",
+          "before": 300,
+          "after": 295
+        }
+      ]
+    },
+    {
+      "id": "86",
+      "name": "npc_dota_hero_rubick",
+      "fields": [
+        {
+          "field": "agi_gain",
+          "before": 2.5,
+          "after": 2.2
+        }
+      ]
+    },
+    {
+      "id": "87",
+      "name": "npc_dota_hero_disruptor",
+      "fields": [
+        {
+          "field": "base_int",
+          "before": 20,
+          "after": 21
+        },
+        {
+          "field": "move_speed",
+          "before": 295,
+          "after": 300
+        }
+      ]
+    },
+    {
+      "id": "89",
+      "name": "npc_dota_hero_naga_siren",
+      "fields": [
+        {
+          "field": "base_attack_time",
+          "before": 110,
+          "after": 100
+        }
+      ]
+    },
+    {
+      "id": "90",
+      "name": "npc_dota_hero_keeper_of_the_light",
+      "fields": [
+        {
+          "field": "base_attack_time",
+          "before": 100,
+          "after": 90
+        },
+        {
+          "field": "move_speed",
+          "before": 315,
+          "after": 310
+        }
+      ]
+    },
+    {
+      "id": "95",
+      "name": "npc_dota_hero_troll_warlord",
+      "fields": [
+        {
+          "field": "base_agi",
+          "before": 23,
+          "after": 24
+        }
+      ]
+    },
+    {
+      "id": "96",
+      "name": "npc_dota_hero_centaur",
+      "fields": [
+        {
+          "field": "base_attack_min",
+          "before": 36,
+          "after": 34
+        },
+        {
+          "field": "base_attack_max",
+          "before": 38,
+          "after": 36
+        },
+        {
+          "field": "base_str",
+          "before": 27,
+          "after": 28
+        },
+        {
+          "field": "str_gain",
+          "before": 4.2,
+          "after": 4.3
+        },
+        {
+          "field": "move_speed",
+          "before": 300,
+          "after": 295
+        }
+      ]
+    },
+    {
+      "id": "97",
+      "name": "npc_dota_hero_magnataur",
+      "fields": [
+        {
+          "field": "agi_gain",
+          "before": 2,
+          "after": 2.2
+        }
+      ]
+    },
+    {
+      "id": "98",
+      "name": "npc_dota_hero_shredder",
+      "fields": [
+        {
+          "field": "base_attack_min",
+          "before": 23,
+          "after": 25
+        },
+        {
+          "field": "base_attack_max",
+          "before": 27,
+          "after": 29
+        },
+        {
+          "field": "base_int",
+          "before": 23,
+          "after": 24
+        },
+        {
+          "field": "base_attack_time",
+          "before": 100,
+          "after": 90
+        }
+      ]
+    },
+    {
+      "id": "101",
+      "name": "npc_dota_hero_skywrath_mage",
+      "fields": [
+        {
+          "field": "base_mana_regen",
+          "before": 0.25,
+          "after": 0.5
+        },
+        {
+          "field": "base_str",
+          "before": 21,
+          "after": 22
+        }
+      ]
+    },
+    {
+      "id": "102",
+      "name": "npc_dota_hero_abaddon",
+      "fields": [
+        {
+          "field": "base_int",
+          "before": 18,
+          "after": 19
+        },
+        {
+          "field": "base_attack_time",
+          "before": 95,
+          "after": 100
+        }
+      ]
+    },
+    {
+      "id": "104",
+      "name": "npc_dota_hero_legion_commander",
+      "fields": [
+        {
+          "field": "base_str",
+          "before": 24,
+          "after": 25
+        },
+        {
+          "field": "str_gain",
+          "before": 3.1,
+          "after": 3
+        },
+        {
+          "field": "base_attack_time",
+          "before": 100,
+          "after": 105
+        }
+      ]
+    },
+    {
+      "id": "105",
+      "name": "npc_dota_hero_techies",
+      "fields": [
+        {
+          "field": "base_mana_regen",
+          "before": 1,
+          "after": 0.5
+        },
+        {
+          "field": "int_gain",
+          "before": 3,
+          "after": 2.7
+        }
+      ]
+    },
+    {
+      "id": "106",
+      "name": "npc_dota_hero_ember_spirit",
+      "fields": [
+        {
+          "field": "base_attack_min",
+          "before": 33,
+          "after": 30
+        },
+        {
+          "field": "base_attack_max",
+          "before": 37,
+          "after": 34
+        },
+        {
+          "field": "base_str",
+          "before": 22,
+          "after": 21
+        },
+        {
+          "field": "base_agi",
+          "before": 22,
+          "after": 21
+        },
+        {
+          "field": "move_speed",
+          "before": 300,
+          "after": 295
+        }
+      ]
+    },
+    {
+      "id": "107",
+      "name": "npc_dota_hero_earth_spirit",
+      "fields": [
+        {
+          "field": "base_str",
+          "before": 22,
+          "after": 23
+        },
+        {
+          "field": "base_int",
+          "before": 18,
+          "after": 17
+        },
+        {
+          "field": "base_attack_time",
+          "before": 100,
+          "after": 95
+        }
+      ]
+    },
+    {
+      "id": "110",
+      "name": "npc_dota_hero_phoenix",
+      "fields": [
+        {
+          "field": "attack_range",
+          "before": 525,
+          "after": 500
+        }
+      ]
+    },
+    {
+      "id": "113",
+      "name": "npc_dota_hero_arc_warden",
+      "fields": [
+        {
+          "field": "base_agi",
+          "before": 20,
+          "after": 22
+        }
+      ]
+    },
+    {
+      "id": "114",
+      "name": "npc_dota_hero_monkey_king",
+      "fields": [
+        {
+          "field": "base_agi",
+          "before": 24,
+          "after": 23
+        }
+      ]
+    },
+    {
+      "id": "119",
+      "name": "npc_dota_hero_dark_willow",
+      "fields": [
+        {
+          "field": "base_int",
+          "before": 21,
+          "after": 22
+        }
+      ]
+    },
+    {
+      "id": "120",
+      "name": "npc_dota_hero_pangolier",
+      "fields": [
+        {
+          "field": "base_health_regen",
+          "before": 1.25,
+          "after": 0.25
+        },
+        {
+          "field": "base_armor",
+          "before": 2,
+          "after": 1
+        },
+        {
+          "field": "base_agi",
+          "before": 18,
+          "after": 17
+        }
+      ]
+    },
+    {
+      "id": "123",
+      "name": "npc_dota_hero_hoodwink",
+      "fields": [
+        {
+          "field": "base_attack_min",
+          "before": 22,
+          "after": 25
+        },
+        {
+          "field": "base_attack_max",
+          "before": 29,
+          "after": 32
+        },
+        {
+          "field": "base_str",
+          "before": 17,
+          "after": 16
+        },
+        {
+          "field": "base_agi",
+          "before": 25,
+          "after": 22
+        }
+      ]
+    },
+    {
+      "id": "126",
+      "name": "npc_dota_hero_void_spirit",
+      "fields": [
+        {
+          "field": "base_mana_regen",
+          "before": 0.6,
+          "after": 0
+        }
+      ]
+    },
+    {
+      "id": "128",
+      "name": "npc_dota_hero_snapfire",
+      "fields": [
+        {
+          "field": "base_attack_min",
+          "before": 25,
+          "after": 27
+        },
+        {
+          "field": "base_attack_max",
+          "before": 31,
+          "after": 33
+        }
+      ]
+    },
+    {
+      "id": "129",
+      "name": "npc_dota_hero_mars",
+      "fields": [
+        {
+          "field": "base_armor",
+          "before": -1,
+          "after": 0
+        },
+        {
+          "field": "int_gain",
+          "before": 2.2,
+          "after": 2.4
+        }
+      ]
+    },
+    {
+      "id": "135",
+      "name": "npc_dota_hero_dawnbreaker",
+      "fields": [
+        {
+          "field": "base_attack_min",
+          "before": 31,
+          "after": 30
+        },
+        {
+          "field": "base_attack_max",
+          "before": 35,
+          "after": 34
+        }
+      ]
+    },
+    {
+      "id": "138",
+      "name": "npc_dota_hero_muerta",
+      "fields": [
+        {
+          "field": "base_attack_time",
+          "before": 115,
+          "after": 110
+        }
+      ]
+    },
+    {
+      "id": "145",
+      "name": "npc_dota_hero_kez",
+      "fields": [
+        {
+          "field": "base_attack_min",
+          "before": 23,
+          "after": 22
+        },
+        {
+          "field": "base_attack_max",
+          "before": 29,
+          "after": 28
+        }
+      ]
+    }
+  ]
+}

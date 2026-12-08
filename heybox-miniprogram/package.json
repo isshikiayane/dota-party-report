@@ -1,0 +1,67 @@
+{
+  "name": "heybox-miniprogram",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "heybox": {
+    "miniProgramId": "01a153d9-d040-7402-8b8d-f7ac40dc485c",
+    "name": "遗迹数计",
+    "category": "tool",
+    "icon": "assets/icon.png",
+    "coverImages": [
+      "assets/cover.png"
+    ],
+    "platforms": [
+      "android",
+      "ios",
+      "ohos"
+    ],
+    "permissions": {
+      "userInfo": {
+        "enabled": true
+      },
+      "share": {
+        "enabled": true
+      },
+      "network": {
+        "enabled": true,
+        "useOfficialDomain": false
+      }
+    },
+    "desc": "个人使用的 Dota 2 共同对局回顾工具，支持多人公开记录统计、历年走势、英雄池、单场复盘与分享卡。"
+  },
+  "scripts": {
+    "build:web": "vite build --config web/vite.config.js --configLoader native",
+    "prebuild:web": "npm run sync",
+    "tokens": "node ../design/build-tokens.cjs",
+    "tokens:check": "node ../design/build-tokens.cjs --check",
+    "install:web": "npm --prefix web ci --ignore-scripts --no-audit --no-fund",
+    "hb-sdk": "hb-sdk",
+    "dev": "hb-sdk dev",
+    "build": "hb-sdk build",
+    "deploy": "hb-sdk remote deploy",
+    "sync": "node scripts/sync-sources.mjs",
+    "predev": "npm run sync",
+    "prebuild": "npm run sync",
+    "test": "node scripts/sync-sources.mjs --check && node ../design/build-tokens.cjs --check && node ../design/check-hardcoded.cjs && node --test tests/*.test.mjs",
+    "friends-server": "node --env-file=../server/.env.steam.local server/steam-friends.mjs",
+    "colors:check": "node ../design/check-hardcoded.cjs",
+    "styles:audit": "node ../design/audit-styles.cjs",
+    "shots": "node scripts/screenshot-baseline.mjs",
+    "contrast": "node scripts/check-contrast.mjs",
+    "a11y": "node scripts/check-a11y.mjs"
+  },
+  "dependencies": {
+    "@heybox/hb-sdk": "0.9.2",
+    "@lynx-js/genui": "^0.7.2",
+    "@lynx-js/lynx-ui": "^3.141.0",
+    "@lynx-js/react": "^0.129.1"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.0",
+    "vite": "^8.0.12"
+  },
+  "overrides": {
+    "sharp": "^0.35.5"
+  }
+}

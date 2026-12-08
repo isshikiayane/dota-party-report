@@ -1,0 +1,230 @@
+/* Responsive layout adaptations; never scale the captured share card. */
+@media (min-width: 760px) {
+  main { padding-inline: var(--space-8); }
+  .app-header { margin-bottom: var(--space-8); }
+
+  /* Desktop Step 1: asymmetric 2-column Linear/Vercel-style split workspace */
+  #query-shell[data-step=account] {
+    grid-template-columns: minmax(0, 1.1fr) minmax(340px, 0.9fr);
+    align-items: center;
+    gap: var(--space-8);
+    padding-block: var(--space-6);
+  }
+  #query-shell[data-step=account] .intro { padding: var(--space-8); gap: var(--space-6); }
+  #query-shell[data-step=account] .query-panel { padding: var(--space-6); }
+  #query-shell[data-step=account] .query-action { position: static; margin-top: var(--space-4); padding: var(--space-4) 0 0; border-top: 0; }
+
+  /* Desktop Step 2/3: 2-column friend grid */
+  #friend-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* Desktop Report: 2-zone war report + 2-column hero & performance grids */
+  .war-report { padding: var(--space-8); }
+  .report-totals { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: var(--space-8); }
+  .report-meta-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+  .hero-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-row { grid-template-columns: 48px minmax(0, 1fr) auto; }
+  .hero-row .hero-art { grid-row: auto; }
+  .hero-kda { grid-column: auto; text-align: right; }
+  .hero-kda small { display: block; margin-inline-start: 0; }
+
+  .analysis-header { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .analysis-controls { flex-shrink: 0; }
+  #window { flex: none; }
+  #window span { min-width: 68px; }
+  .eval-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .form-spotlight { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .performance-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .match-heroes { max-width: 560px; }
+  .player-evidence dl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+  #review-dialog { width: 100%; height: 100dvh; max-width: 100%; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+  #review-dialog .dialog-header { padding-top: var(--safe-top); min-height: calc(56px + var(--safe-top)); }
+  .match-hero { flex-direction: column; align-items: flex-start; }
+  .match-hero small { width: 100%; }
+}
+
+@media (max-width: 350px) {
+  main { padding-inline: var(--space-3); }
+  .intro, .query-panel, .war-report, .report-section { padding: var(--space-4); }
+  .roster-panel { padding: var(--space-3); }
+  .roster { gap: var(--space-1); }
+  .roster-slot { padding-inline: 2px; }
+  .roster-slot .avatar { width: 30px; height: 30px; }
+  .summary-facts { gap: var(--space-2); }
+  .summary-facts > div { padding: var(--space-2) var(--space-3); }
+  .score-pair { gap: var(--space-2); }
+  .analysis-controls { gap: var(--space-2); }
+  #window span { padding-inline: var(--space-2); }
+  .analysis-controls > button { padding-inline: var(--space-3); }
+  .match-row { gap: var(--space-2); padding: var(--space-3); }
+  .match-hero .hero-art { width: 30px; height: 30px; flex-basis: 30px; }
+  .review-player > summary { padding-inline: var(--space-1); gap: var(--space-2); }
+}
+
+@media (max-height: 700px) {
+  #card-dialog { width: 100%; max-width: 100%; max-height: 100dvh; margin: auto; border-radius: 0; }
+  #card-dialog .dialog-header { min-height: calc(44px + var(--safe-top)); padding: var(--safe-top) var(--space-3) 0; }
+  #card-content { margin: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-3) 0; }
+  .card-head { padding-bottom: var(--space-2); }
+  .card-verdict { margin-top: var(--space-2); }
+  .card-verdict > strong { font-size: 1rem; }
+  .card-traits { display: none; }
+  .card-kpi-panel { margin-top: var(--space-2); padding: var(--space-3); }
+  #card-content .record-total strong { font-size: 2.25rem; }
+  .card-squad { margin-top: var(--space-2); }
+  .card-member { padding: var(--space-1); }
+  .card-member .avatar, .card-hero-tag { display: none; }
+  .card-member-name { margin-top: 0; }
+  .card-footer { margin-top: var(--space-2); padding-top: var(--space-2); }
+  .card-actions { padding-bottom: calc(var(--space-2) + var(--safe-bottom)); }
+}
+
+@media (max-height: 600px), (orientation: landscape) and (max-height: 700px) {
+  .query-action { position: static; }
+}
+
+@media (max-height: 450px) and (min-width: 600px) {
+  #card-dialog { width: min(780px, 100%); }
+  #card-content { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-6); }
+  .card-head { grid-column: 1 / -1; }
+  .card-verdict { grid-column: 1; margin-top: var(--space-2); }
+  .card-kpi-panel { grid-column: 1; }
+  .card-squad { grid-column: 2; grid-row: 2 / 4; align-self: center; margin-top: var(--space-2); }
+  .card-footer { grid-column: 2; margin-top: var(--space-2); }
+  .watermark-space { grid-column: 1 / -1; }
+  .card-actions { display: flex; align-items: center; gap: var(--space-3); }
+  .capture-button { flex: 0 0 220px; }
+  #card-status { flex: 1; margin: 0; }
+}
+
+@media (hover: hover) {
+  .brand:hover svg { transform: rotate(-12deg) scale(1.1); filter: drop-shadow(0 0 8px var(--negative-line)); }
+  button:hover:not(:disabled) { background: var(--raised); }
+  .primary:hover:not(:disabled) { background: var(--action-hover); border-color: var(--action-hover); transform: translateY(-2px); box-shadow: 0 10px 26px var(--negative-veil); }
+  .primary:hover:not(:disabled)::after { animation: cta-glint 680ms var(--ease-out); }
+  .share-actions .primary:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); opacity: 0.96; transform: translateY(-2px); box-shadow: 0 10px 26px var(--accent-hairline); }
+  .secondary:hover:not(:disabled) { border-color: var(--control-line); background: var(--raised); transform: translateY(-1px); }
+  .text-button:hover:not(:disabled) { background: transparent; text-decoration: underline; }
+  /* Keep selected tab contrast intact on hover */
+  .view-tabs button[aria-selected=true]:hover:not(:disabled) { background: var(--accent); color: var(--canvas); }
+  #window label:hover span { color: var(--ink); }
+  #window input:checked + span:hover { color: var(--canvas); }
+  .hero-lineup > span:hover { transform: translateY(-6px) scale(1.08); border-color: var(--accent); box-shadow: 0 10px 24px var(--scrim); }
+  .roster-slot:not(.owner):hover, #members button:not(:disabled):hover { transform: translateY(-2px); border-color: var(--control-line); }
+  .steam-friend:hover { border-color: var(--control-line); background: var(--surface); transform: translateY(-2px); }
+  .steam-friend:has(input:checked):hover { border-color: var(--accent); background: var(--selected); }
+  .match-row:hover { border-color: var(--control-line); background: var(--raised); transform: translateY(-2px); }
+  .match-row:hover .chevron { transform: translateX(4px); color: var(--ink); }
+  .performance-person:hover { border-color: var(--control-line); transform: translateY(-2px); }
+  .eval-card:hover { border-color: var(--control-line); transform: translateY(-2px); }
+  .trait-chip:hover { transform: translateY(-2px); border-color: var(--accent-hairline); }
+  .review-player > summary:hover { background: var(--raised); }
+
+  /* Cursor spotlight glow reveal on interactive surfaces */
+  .intro.has-pointer:hover::after,
+  .war-report.has-pointer:hover::after { opacity: 0.72; }
+  .query-panel.has-pointer:hover::after,
+  .eval-card.has-pointer:hover::after,
+  .performance-person.has-pointer:hover::after,
+  .match-row.has-pointer:hover::after { opacity: 0.36; }
+}
+
+@keyframes card-rise { from { opacity: 0; transform: translateY(16px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes tile-pop { from { opacity: 0; transform: translateY(12px) scale(0.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes hero-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes bar-flow { from { background-position: 0% 50%; } to { background-position: 220% 50%; } }
+@keyframes badge-pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes hairline-sheen { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
+@keyframes cta-glint { from { left: -60%; opacity: 0; } 35% { opacity: 0.28; } to { left: 135%; opacity: 0; } }
+@keyframes cta-idle-glint { 0%, 72%, 100% { left: -60%; opacity: 0; } 82% { opacity: 0.22; } 96% { left: 135%; opacity: 0; } }
+@keyframes ripple-expand { from { transform: translate(-50%, -50%) scale(0); opacity: 0.28; } to { transform: translate(-50%, -50%) scale(2.8); opacity: 0; } }
+@keyframes panel-from-right { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes panel-from-left { from { opacity: 0; transform: translateX(-22px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes content-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes scroll-progress-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Native scroll-driven top progress hairline (zero JS overhead) */
+  @supports (animation-timeline: scroll()) {
+    .scroll-progress {
+      opacity: 1;
+      animation: scroll-progress-fill linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+
+  /* Native dialog scale & lift with @starting-style */
+  dialog { transform: translateY(14px) scale(0.96); }
+  dialog[open]:where(:not([data-closing])) { transform: translateY(0) scale(1); }
+  @starting-style {
+    dialog[open]:where(:not([data-closing])) { transform: translateY(14px) scale(0.96); }
+  }
+
+  /* Smooth accordion slide */
+  details::details-content {
+    transition: block-size var(--motion-dialog) var(--ease-out), content-visibility var(--motion-dialog) var(--ease-out);
+    transition-behavior: allow-discrete;
+  }
+
+  /* Hero, ambient sheen, floating heroes & idle CTA glint */
+  .intro { animation: card-rise 420ms var(--ease-out) both; }
+  .query-panel { animation: card-rise 460ms var(--ease-out) 80ms both; }
+  .intro::before, .war-report::before { animation: hairline-sheen 7s linear infinite; }
+  .query-submit:not(:disabled)::after, .share-actions .primary::after { animation: cta-idle-glint 5.6s var(--ease-out) 1.5s infinite; }
+
+  .hero-lineup > span { animation: tile-pop 380ms var(--ease-out) both, hero-bob 3.6s ease-in-out infinite; }
+  .hero-lineup > span:nth-child(1) { animation-delay: 80ms, 500ms; }
+  .hero-lineup > span:nth-child(2) { animation-delay: 140ms, 850ms; }
+  .hero-lineup > span:nth-child(3) { animation-delay: 200ms, 1200ms; }
+  .hero-lineup > span:nth-child(4) { animation-delay: 260ms, 1550ms; }
+  .hero-lineup > span:nth-child(5) { animation-delay: 320ms, 1900ms; }
+  .hero-lineup > span:hover { animation-play-state: paused; }
+
+  /* Directional tab view transitions */
+  .view-panel:not([hidden]) { animation: content-enter 260ms var(--ease-out); }
+  .view-panel[data-dir=next]:not([hidden]) { animation: panel-from-right 280ms var(--ease-out); }
+  .view-panel[data-dir=prev]:not([hidden]) { animation: panel-from-left 280ms var(--ease-out); }
+
+  /* Viewport scroll-reveal choreography (progressive enhancement via JS .reveal-pending) */
+  .reveal-pending { opacity: 0; transform: translateY(18px) scale(0.985); }
+  .reveal-pending .bar i { transform: scaleX(0); }
+  .is-revealed {
+    opacity: 1; transform: translateY(0) scale(1);
+    transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
+  }
+  .is-revealed .bar i { animation: bar-grow 620ms var(--ease-out) 100ms both; }
+
+  /* Data bars, war report, cards, trait badges & selection feedback */
+  .war-report { animation: card-rise 400ms var(--ease-out) both; }
+  .record-balance i { animation: bar-grow 680ms var(--ease-out) 120ms both, bar-flow 6s linear 900ms infinite; }
+  .bar i { animation: bar-grow 580ms var(--ease-out) 140ms both; }
+  .selection-mark { animation: badge-pop 220ms var(--ease-out) both; }
+  .trait-chip { animation: tile-pop 320ms var(--ease-out) both; transition: transform var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out); }
+  .trait-chip:nth-child(2) { animation-delay: 60ms; }
+  .trait-chip:nth-child(3) { animation-delay: 120ms; }
+  .trait-chip:nth-child(4) { animation-delay: 180ms; }
+
+  .performance-person, .match-row, .steam-friend, .eval-card { animation: card-rise 320ms var(--ease-out) both; }
+  .performance-person:nth-child(2), .match-row:nth-child(2), .steam-friend:nth-child(2), .eval-card:nth-child(2) { animation-delay: 50ms; }
+  .performance-person:nth-child(3), .match-row:nth-child(3), .steam-friend:nth-child(3), .eval-card:nth-child(3) { animation-delay: 100ms; }
+  .performance-person:nth-child(4), .match-row:nth-child(4), .steam-friend:nth-child(4), .eval-card:nth-child(4) { animation-delay: 150ms; }
+  .performance-person:nth-child(n+5), .match-row:nth-child(n+5), .steam-friend:nth-child(n+5) { animation-delay: 200ms; }
+  .performance-person, .steam-friend, .match-row, .roster-slot, #members button, .eval-card {
+    transition: transform var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog, dialog::backdrop, .view-tabs button, .view-tabs::after, #window span, button { transition: none; }
+  html { scroll-behavior: auto; }
+  .query-panel[aria-busy=true] .query-submit::before { animation-duration: 2.4s; }
+}
+
+/* Inert visual copies keep each tab's real controls and scroll position intact. */
+.swipe-preview { position: fixed; bottom: 0; z-index: 9; overflow: clip; background: var(--canvas); pointer-events: none; }
+.swipe-preview .swipe-page { position: absolute; left: 0; width: 100%; min-height: 100%; margin: 0; background: var(--canvas); animation: none; will-change: transform; }
+.swipe-preview .swipe-page .match-row { touch-action: pan-y pinch-zoom; }

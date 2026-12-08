@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" type="image/png" href="/assets/icon.png">
+  <title>遗迹数计</title>
+</head>
+<body>
+<div class="scroll-progress" aria-hidden="true"></div>
+<main>
+  <header class="app-header">
+    <a class="brand" href="#" aria-label="遗迹数计首页">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <path d="m8 26 10-17 10 17Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+        <circle cx="8" cy="26" r="3.6" fill="currentColor"/>
+        <circle cx="18" cy="9" r="3.6" fill="currentColor"/>
+        <circle cx="28" cy="26" r="3.6" fill="currentColor"/>
+      </svg>
+      <span>遗迹数计</span>
+    </a>
+    <span class="app-description">DOTA 2 · 开黑档案</span>
+  </header>
+
+  <div id="query-shell" data-step="account">
+    <div class="intro">
+      <div class="intro-copy">
+        <p class="intro-eyebrow">DOTA 2 · 共同对局档案</p>
+        <h1 id="query-title">把一起打过的局，<br>算个明白。</h1>
+        <p class="intro-lead">输入你的 Steam ID，拉出黑店胜率、招牌英雄、近期状态与单场复盘。</p>
+      </div>
+      <div class="hero-lineup" aria-hidden="true">
+        <span><img src="/assets/heroes/juggernaut.png" alt="" width="80" height="80"></span>
+        <span><img src="/assets/heroes/pudge.png" alt="" width="80" height="80"></span>
+        <span><img src="/assets/heroes/invoker.png" alt="" width="80" height="80"></span>
+        <span><img src="/assets/heroes/windrunner.png" alt="" width="80" height="80"></span>
+        <span><img src="/assets/heroes/crystal_maiden.png" alt="" width="80" height="80"></span>
+      </div>
+    </div>
+
+    <section class="query-panel" id="query" aria-labelledby="query-title">
+      <ol class="query-steps" aria-label="查询流程">
+        <li id="step-account" aria-current="step"><span>1</span>输入账号</li>
+        <li id="step-friends"><span>2</span>选定队友</li>
+        <li id="step-ready"><span>3</span>生成档案</li>
+      </ol>
+
+      <div id="owner-entry">
+        <div class="entry-heading">
+          <label class="field-label" for="owner-account">输入你的账号</label>
+          <span class="badge-chip">免密码</span>
+        </div>
+        <input id="owner-account" aria-label="我的数字 ID" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="Dota 2 好友 ID 或 Steam64" aria-describedby="owner-help owner-error" data-lock>
+        <p id="owner-help" class="muted">将读取公开好友列表并挑选 1–4 位队友，需将 Steam 好友列表设为公开。</p>
+        <p id="owner-error" class="field-error" role="alert"></p>
+      </div>
+
+      <p id="friend-status" role="status" aria-live="polite"></p>
+
+      <div id="friend-results" hidden>
+        <div class="roster-panel">
+          <div class="section-heading">
+            <h2>本次阵容</h2>
+            <span id="friend-count">已选 0 人</span>
+          </div>
+          <div id="query-roster" class="roster" aria-label="本次查询阵容，最多五人"></div>
+          <p id="roster-hint" class="muted"></p>
+        </div>
+
+        <label class="field-label" for="friend-search">挑选开黑队友</label>
+        <div class="friend-search-row">
+          <input id="friend-search" type="search" placeholder="按昵称或 Steam ID 筛选" maxlength="100" aria-describedby="friend-selection" data-lock>
+          <button class="secondary" type="button" id="clear-friend-search" data-lock hidden>清空</button>
+        </div>
+        <p id="friend-selection" class="muted"></p>
+        <div id="friend-list"></div>
+      </div>
+
+      <div class="query-action">
+        <label class="check consent" hidden>
+          <input type="checkbox" id="consent">
+          <span>已征得队友同意，通过本服务向 OpenDota 查询公开战绩并加载 Steam 头像。</span>
+        </label>
+        <p id="query-feedback" class="feedback" role="status" aria-live="polite"></p>
+        <p id="query-hint" class="muted"></p>
+        <button type="button" id="generate" class="primary query-submit" data-lock><span>查询好友列表</span></button>
+      </div>
+    </section>
+  </div>
+
+  <div id="result" hidden>
+    <div class="report-toolbar">
+      <div>
+        <p class="report-brand">遗迹数计 · DOTA 2</p>
+        <h1>开黑档案</h1>
+      </div>
+      <button class="secondary" type="button" id="edit-query" data-lock>更换阵容</button>
+    </div>
+
+    <div class="member-picker">
+      <div class="section-heading">
+        <h2>统计阵容</h2>
+        <span id="member-count"></span>
+      </div>
+      <nav id="members" class="roster" aria-label="选择统计组合，至少两人"></nav>
+      <div class="combination-meta">
+        <p id="combination-hint" class="muted"></p>
+        <details class="identity-details">
+          <summary>成员明细</summary>
+          <ul id="member-names"></ul>
+        </details>
+      </div>
+    </div>
+
+    <p id="status" class="feedback" role="status" aria-live="polite"></p>
+
+    <nav class="view-tabs" role="tablist" aria-label="报告内容">
+      <button type="button" role="tab" id="tab-overview" aria-controls="view-overview" aria-selected="true" data-view="overview">战绩概览</button>
+      <button type="button" role="tab" id="tab-analysis" aria-controls="view-analysis" aria-selected="false" tabindex="-1" data-view="analysis">近期状态</button>
+      <button type="button" role="tab" id="tab-history" aria-controls="view-history" aria-selected="false" tabindex="-1" data-view="history">对局记录</button>
+    </nav>
+
+    <section id="view-overview" class="view-panel" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="war-report">
+        <div id="summary"></div>
+        <div id="share-actions" class="share-actions">
+          <button id="card" type="button" class="primary" data-lock>生成战报卡</button>
+          <button id="copy" type="button" class="text-button" data-lock>复制小程序入口</button>
+        </div>
+      </div>
+      <div id="overview"></div>
+      <div class="data-provenance" id="report-source"></div>
+      <details class="quality">
+        <summary>统计口径与数据说明</summary>
+        <div id="quality"></div>
+      </details>
+    </section>
+
+    <section id="view-analysis" class="view-panel" role="tabpanel" aria-labelledby="tab-analysis" hidden>
+      <div class="analysis-header">
+        <div>
+          <h2>近期状态</h2>
+          <p id="analysis-count" class="muted"></p>
+        </div>
+        <div class="analysis-controls">
+          <fieldset id="window">
+            <legend class="sr-only">分析范围</legend>
+            <label><input type="radio" name="window" value="5" checked data-lock><span>5 场</span></label>
+            <label><input type="radio" name="window" value="20" data-lock><span>20 场</span></label>
+            <label><input type="radio" name="window" value="50" data-lock><span>50 场</span></label>
+          </fieldset>
+          <button id="analyze" class="primary" type="button" data-lock>开始分析</button>
+        </div>
+      </div>
+      <p id="analysis-status" class="feedback" role="status" aria-live="polite"></p>
+      <p class="analysis-note">非官方评分 · 仅基于赛后公开数据回顾攻防表现，不作为责任判定依据。</p>
+      <div id="board"></div>
+      <div id="blame"></div>
+      <details class="score-method score-explanation">
+        <summary>评分算法说明</summary>
+        <p>赢局贡献：仅统计胜场，综合参战、英雄与建筑伤害、辅助及经济转化计算（0–100 分，越高越亮眼）。</p>
+        <p>败局承压：仅统计负场，综合阵亡、参战与资源转化计算（0–100 分，越低越稳健），按有效样本取均值。</p>
+        <p>位置按净资产粗分，缺少关键字段的场次不计分；拉扯、救人与关键控制难以完全量化，仅供参考，不作官方评分或责任判定。</p>
+      </details>
+    </section>
+
+    <section id="view-history" class="view-panel" role="tabpanel" aria-labelledby="tab-history" hidden>
+      <p id="history-status" class="feedback" role="status" aria-live="polite"></p>
+      <div id="matches"></div>
+    </section>
+  </div>
+
+  <footer>
+    <span>数据源自 OpenDota 公开接口 · 非官方社区工具</span>
+    <details>
+      <summary>数据与开源许可</summary>
+      <p>英雄基础数据来自 odota/dotaconstants（MIT），字体为 Noto Sans SC（SIL OFL）。档案仅保留于当前会话；服务器在内存中缓存公开战绩，12 小时后随新查询更新，公开好友列表缓存 5 分钟。</p>
+    </details>
+  </footer>
+</main>
+
+<dialog id="review-dialog" closedby="any" aria-labelledby="review-dialog-title">
+  <div class="dialog-header">
+    <h1 id="review-dialog-title">单场复盘</h1>
+    <button type="button" class="icon-button" id="close-review" aria-label="关闭复盘">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div id="review-content"></div>
+</dialog>
+
+<dialog id="card-dialog" closedby="any" aria-labelledby="card-dialog-title">
+  <div class="dialog-header">
+    <h1 id="card-dialog-title">战报分享卡</h1>
+    <button type="button" class="icon-button" id="close-card" aria-label="关闭分享卡">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div id="card-content"></div>
+  <div class="card-actions">
+    <button class="primary capture-button" type="button" id="screenshot">保存图片 / 分享</button>
+    <p class="muted" id="card-status" role="status" aria-live="polite">卡片已隐去账号 ID，请在手机小黑盒面板保存或分享。</p>
+  </div>
+</dialog>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

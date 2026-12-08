@@ -1,0 +1,82 @@
+/* 由 design/build-tokens.cjs 生成，请勿手改。源：design/tokens.json */
+/* 微信端 WXSS 的 prefers-color-scheme 不受 app.json darkmode 开关影响，客户端支持即生效。 */
+page {
+  --canvas: #F6F7F9;
+  --surface: #FFFFFF;
+  --raised: #ECEFF3;
+  --line: #E2E6EC;
+  --control-line: #B9C2CE;
+  --ink: #0F1419;
+  --muted: #525E6E;
+  --quiet: #5E6B7B;
+  --accent: #181D26;
+  --selected: #EDF0F5;
+  --action: #BF3226;
+  --action-hover: #A5281D;
+  --on-action: #FFFFFF;
+  --positive: #147548;
+  --negative: #B82E28;
+  --win-surface: #E5F5EC;
+  --loss-surface: #FCECEB;
+  --scrim: #090B0E99;
+  --accent-hairline: rgba(24,29,38,.16);
+  --negative-veil: rgba(184,46,40,.08);
+  --negative-line: rgba(184,46,40,.26);
+  --positive-veil: rgba(20,117,72,.08);
+  --positive-line: rgba(20,117,72,.24);
+  --web-canvas: #F6F7F9;
+  --web-surface: #FFFFFF;
+  --web-raised: #ECEFF3;
+  --fs-xs: 24rpx;
+  --fs-sm: 26rpx;
+  --fs-label: 28rpx;
+  --fs-body: 30rpx;
+  --fs-section: 36rpx;
+  --fs-title: 72rpx;
+  --fs-stat: 112rpx;
+  --motion-fast: 140ms;
+  --motion-content: 180ms;
+  --motion-dialog: 220ms;
+  --ease-out: cubic-bezier(.2,.8,.2,1);
+  --radius-thumb: 12rpx;
+  --radius-control: 16rpx;
+  --radius-report: 28rpx;
+  --radius-dialog: 36rpx;
+  --space-1: 8rpx;
+  --space-2: 16rpx;
+  --space-3: 24rpx;
+  --space-4: 32rpx;
+  --space-6: 48rpx;
+  --space-8: 64rpx;
+}
+
+@media (prefers-color-scheme: dark) {
+  page {
+    --canvas: #090B0E;
+    --surface: #11141A;
+    --raised: #1A1F28;
+    --line: #252C37;
+    --control-line: #3D4756;
+    --ink: #F5F6F8;
+    --muted: #9CA6B5;
+    --quiet: #8893A4;
+    --accent: #E6C27A;
+    --selected: #231F17;
+    --action: #C4382B;
+    --action-hover: #CC3C2F;
+    --on-action: #FFFFFF;
+    --positive: #3DD68C;
+    --negative: #F26D6D;
+    --win-surface: #10291E;
+    --loss-surface: #2E1416;
+    --scrim: #040608cc;
+    --accent-hairline: rgba(230,194,122,.28);
+    --negative-veil: rgba(242,109,109,.10);
+    --negative-line: rgba(242,109,109,.30);
+    --positive-veil: rgba(61,214,140,.10);
+    --positive-line: rgba(61,214,140,.28);
+    --web-canvas: #090B0E;
+    --web-surface: #11141A;
+    --web-raised: #1A1F28;
+  }
+}

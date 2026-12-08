@@ -19,6 +19,7 @@ async function createReport(ids, options = {}) {
     defaultSelection: ids
   });
   data.meta.cache_hits = fetched.cacheHits;
+  data.meta.server_generated = true;
   return { data, html: renderReport(data) };
 }
 

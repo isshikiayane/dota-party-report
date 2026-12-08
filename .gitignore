@@ -1,10 +1,55 @@
+# Dependencies & runtimes
 node_modules/
+runtime/
+release/
+
+# Secrets & local private configs
 .env
+.env.*
+!.env.example
+!heybox-miniprogram/.env.example
+server/.env*
+project.private.config.json
+wechat-miniprogram/project.private.config.json
+
+# Build outputs, caches & test artifacts
 .cache/
-*.log
+.playwright-cli/
+output/
 outputs/*.html
 outputs/*.zip
+heybox-miniprogram/dist/
+heybox-miniprogram/dist-web/
+heybox-miniprogram/lynx-web/dist/
+heybox-miniprogram/output/
 work/od_[0-9]*.json
 work/portable-package-*/
 work/Dota2开黑档案-Windows-x64/
 work/source-package-*/
+work/minitool-dist/
+
+# Local agent / tool skill mirrors
+.agents/
+.workbuddy/
+.codex/
+
+# Historical cloud backup snapshots & generated test captures
+tests/cloud-dotaReport-*/
+tests/cloud-deploy-*/
+tests/devtools/
+tests/release-preflight-*/
+tests/__pycache__/
+tests/results.json
+tests/*.png
+tests/*.jpg
+tests/*-results.json
+tests/online-*.json
+tests/smoke-*.json
+tests/prelaunch-*.json
+tests/preview-info.json
+tests/npm-audit.json
+tests/cloud-invoke-*.json
+
+# Archives & logs
+*.zip
+*.log

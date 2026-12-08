@@ -1,0 +1,32 @@
+[Unit]
+Description=Dota party web and WeChat report API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dota-party
+Group=dota-party
+WorkingDirectory=/opt/dota-party/current
+ExecStart=/usr/bin/node server/index.js
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=5300
+Environment=DOTA_RUNTIME=http
+Environment=CACHE_DIR=/var/lib/dota-party/accounts
+StateDirectory=dota-party
+StateDirectoryMode=0700
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/dota-party
+MemoryMax=1G
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

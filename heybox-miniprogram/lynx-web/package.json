@@ -1,0 +1,25 @@
+{
+  "name": "dota-party-lynx-web",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "build:art": "node art.mjs",
+    "build:lynx": "rsbuild build",
+    "build": "npm run build:art && npm run build:lynx && vite build",
+    "dev": "npm run build:art && npm run build:lynx && vite --host 0.0.0.0 --port 5190",
+    "preview": "vite preview --host 0.0.0.0 --port 5190",
+    "test": "node --test *.test.mjs"
+  },
+  "dependencies": {
+    "@lynx-js/react": "0.129.1",
+    "@lynx-js/web-core": "0.26.6",
+    "@lynx-js/web-elements": "0.12.16",
+    "openid": "^2.0.14"
+  },
+  "devDependencies": {
+    "@lynx-js/react-rsbuild-plugin": "0.22.1",
+    "@rsbuild/core": "2.2.9",
+    "vite": "8.3.4"
+  }
+}

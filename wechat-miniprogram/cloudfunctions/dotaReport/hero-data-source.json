@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/odota/dotaconstants",
+  "commit": "5c0242df9057848fa2036ca3fafe9f2bd4508163",
+  "heroSource": "https://raw.githubusercontent.com/odota/dotaconstants/5c0242df9057848fa2036ca3fafe9f2bd4508163/build/heroes.json",
+  "sha256": "520a3ae33260593f54d5d749a92022d7d5af0ed60d8bebec8e81ff7eb12104ad",
+  "license": "MIT",
+  "licenseSource": "https://raw.githubusercontent.com/odota/dotaconstants/5c0242df9057848fa2036ca3fafe9f2bd4508163/LICENSE",
+  "licenseSha256": "13d8ee5053b6b9da5448fa298ff1af56cc3994b945e9739a5a38821ea7463abf",
+  "fetchedAt": "2026-10-17T02:06:54.552Z",
+  "heroCount": 127
+}

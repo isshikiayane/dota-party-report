@@ -1,0 +1,10 @@
+{
+  "name": "dota-party-report-function",
+  "version": "0.1.0",
+  "description": "Dota 2 party report OpenDota proxy",
+  "main": "index.js",
+  "license": "MIT",
+  "dependencies": {
+    "wx-server-sdk": "^2.6.3"
+  }
+}

@@ -1,0 +1,68 @@
+<view class="page">
+  <view class="topline">
+    <view class="brand-mark"><view class="mark-line"></view><view class="mark-node node-a"></view><view class="mark-node node-b"></view><view class="mark-node node-c"></view></view>
+    <view class="brand-copy">
+      <text class="brand-kicker">DOTA 2 · 开黑档案</text>
+      <text class="brand-title">遗迹数计</text>
+    </view>
+    <view class="online-dot {{cloudReady ? 'ready' : ''}}"></view>
+  </view>
+
+  <view class="hero-block">
+    <text class="hero-title">把一起打过的局，
+算个明白。</text>
+    <text class="hero-subtitle">输入队友账号，拉出同队胜率、招牌英雄与单场复盘。</text>
+  </view>
+
+  <view class="panel query-panel">
+    <view class="panel-head">
+      <view>
+        <text class="section-title">参战阵容</text>
+        <text class="section-sub">支持 Account ID、Steam64 或资料链接，页面与分享卡均不展示 ID。</text>
+      </view>
+      <text class="counter">{{players.length}} / 5</text>
+    </view>
+
+    <view class="input-list">
+      <block wx:for="{{players}}" wx:key="number">
+        <view class="input-row">
+          <view class="input-number">{{item.number}}</view>
+          <input class="id-input {{inputInvalid ? 'is-invalid' : ''}} {{focusedInput == index ? 'is-focused' : ''}}" type="text" disabled="{{loading}}" maxlength="80" value="{{item.value}}" data-index="{{index}}" bindinput="onInput" bindfocus="onAccountFocus" bindblur="onAccountBlur" placeholder="Dota 2 ID、Steam64 或资料链接" placeholder-class="placeholder" />
+          <button class="remove-button" data-index="{{index}}" bindtap="removePlayer" disabled="{{loading || players.length <= 2}}">×</button>
+        </view>
+      </block>
+    </view>
+
+    <view class="actions">
+      <button class="button ghost" bindtap="addPlayer" disabled="{{loading || !canAdd}}">＋ 添加队友</button>
+      <button class="button primary" bindtap="submit" loading="{{loading}}" disabled="{{loading}}">查看开黑档案</button>
+    </view>
+
+    <view class="status {{statusType}}" wx:if="{{status}}">{{status}}</view>
+    <view class="config-note">
+      <view class="config-led {{cloudReady ? 'ready' : ''}}"></view>
+      <text>{{configHint}}</text>
+    </view>
+  </view>
+
+  <view class="panel quick-match-panel">
+    <view class="panel-head">
+      <view>
+        <text class="section-title">单场复盘</text>
+        <text class="section-sub">输入比赛 ID，直接拆解双方阵容与攻防表现。</text>
+      </view>
+    </view>
+    <view class="quick-match-row">
+      <input class="id-input quick-match-input {{quickInvalid ? 'is-invalid' : ''}} {{quickFocused ? 'is-focused' : ''}}" type="text" maxlength="20" value="{{quickMatchId}}" bindinput="onQuickMatchInput" bindfocus="onQuickFocus" bindblur="onQuickBlur" placeholder="输入数字比赛 ID" placeholder-class="placeholder" />
+      <button class="button primary quick-match-button" bindtap="queryMatchId">查看复盘</button>
+    </view>
+    <text wx:if="{{quickMatchStatus}}" class="status error">{{quickMatchStatus}}</text>
+  </view>
+
+  <view class="notice">
+    <text class="notice-title">统计口径说明</text>
+    <text class="notice-body">本工具统计 OpenDota「同场且同队」的公开比赛，不等同于客户端官方组队场次；隐藏战绩或历史字段缺失会产生差异。</text>
+  </view>
+
+  <text class="footnote">数据源自 OpenDota 公开接口 · 非官方社区工具。</text>
+</view>

@@ -1,0 +1,23 @@
+[Unit]
+Description=Heybox Steam friends API
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=heybox-friends
+Group=heybox-friends
+WorkingDirectory=/opt/heybox-friends
+Environment=HOST=127.0.0.1
+Environment=PORT=5182
+EnvironmentFile=/etc/heybox-friends.env
+ExecStart=/usr/bin/node /opt/heybox-friends/steam-friends.mjs
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

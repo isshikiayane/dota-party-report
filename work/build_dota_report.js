@@ -4,141 +4,135 @@ const path = require('path');
 const ROOT = __dirname;
 const ACCENTS = ['cyan', 'violet', 'amber', 'blue', 'rose'];
 
+const { buildReportData } = require('../shared/report-data');
+
 function buildData(options) {
-  const ids = Array.from(new Set((options.ids || []).map(String)));
-  if (ids.length < 2 || ids.length > 5) throw new Error('report requires 2 to 5 unique account IDs');
-
-  const bundles = options.bundles || {};
-  const heroesRaw = options.heroesRaw || {};
-  const officialHeroNames = options.officialHeroNames || {};
-  const players = {};
-  const matchMap = new Map();
-
-  ids.forEach((id, index) => {
-    const bundle = bundles[id];
-    if (!bundle) throw new Error('missing data bundle for account ' + id);
-    const profile = bundle.profile && bundle.profile.profile ? bundle.profile.profile : {};
-    players[id] = {
-      id,
-      tag: 'PLAYER ' + String(index + 1).padStart(2, '0'),
-      accent: ACCENTS[index] || ACCENTS[0],
-      name: profile.personaname || profile.name || ('Account ' + id),
-      avatar: profile.avatarfull || profile.avatarmedium || profile.avatar || '',
-      steamid: profile.steamid || '',
-      profileurl: profile.profileurl || '',
-      apiStatus: bundle.profile && bundle.profile.profile ? 200 : 404,
-      sourceName: profile.personaname || profile.name || null
-    };
-
-    for (const row of bundle.matches || []) {
-      const matchId = String(row.match_id);
-      let record = matchMap.get(matchId);
-      if (!record) {
-        record = {
-          match_id: matchId,
-          start_time: row.start_time || 0,
-          duration: row.duration || 0,
-          radiant_win: row.radiant_win,
-          game_mode: row.game_mode,
-          lobby_type: row.lobby_type,
-          players: {}
-        };
-        matchMap.set(matchId, record);
-      }
-      record.start_time = record.start_time || row.start_time || 0;
-      record.duration = Math.max(record.duration || 0, row.duration || 0);
-      if (typeof record.radiant_win !== 'boolean' && typeof row.radiant_win === 'boolean') record.radiant_win = row.radiant_win;
-      record.players[id] = {
-        player_slot: row.player_slot,
-        radiant: Number(row.player_slot) < 128,
-        hero_id: row.hero_id,
-        kills: row.kills,
-        deaths: row.deaths,
-        assists: row.assists,
-        partySize: row.party_size,
-        radiant_win: row.radiant_win
-      };
-    }
+  return buildReportData({ ...options, matchLimit: 10000 }, ACCENTS, (player, profile) => {
+    player.steamid = profile.steamid || '';
+    player.profileurl = profile.profileurl || '';
+    player.sourceName = profile.personaname || profile.name || null;
   });
-
-  const heroes = {};
-  for (const key of Object.keys(heroesRaw)) {
-    const hero = heroesRaw[key];
-    const slug = String(hero.name || '').replace(/^npc_dota_hero_/, '');
-    heroes[String(hero.id || key)] = {
-      id: hero.id || Number(key),
-      name: officialHeroNames[slug] || hero.localized_name || hero.name || ('英雄 #' + key),
-      slug,
-      roles: Array.isArray(hero.roles) ? hero.roles : []
-    };
-  }
-
-  const matches = Array.from(matchMap.values())
-    .filter((match) => Object.keys(match.players).length >= 2)
-    .sort((a, b) => Number(a.start_time) - Number(b.start_time));
-
-  return {
-    meta: {
-      source: 'OpenDota public API',
-      fetched_at: options.fetchedAt || new Date().toISOString(),
-      api_query: 'GET /players/{account_id} and GET /players/{account_id}/matches?significant=0&limit=10000',
-      selected_history_rows: ids.reduce((sum, id) => sum + ((bundles[id].matches || []).length), 0),
-      canonical_matches: matchMap.size,
-      shared_records: matches.length,
-      profile_verified: ids.filter((id) => players[id].apiStatus === 200).length,
-      default_selected: (options.defaultSelection || ids).map(String).filter((id) => ids.includes(id))
-    },
-    ids,
-    players,
-    heroes,
-    matches
-  };
 }
 
 function renderReport(data) {
+  const serverGenerated = data.meta.server_generated === true;
+  // Inject fixed-dark share artwork colors while generating standalone HTML.
+  const sharePalette = Object.fromEntries(Object.entries(require('../design/tokens.json').color).map(([key, value]) => [key.slice(2), value.dark]));
   let payload = JSON.stringify(data);
   payload = payload.replace(/</g, '\\u003c');
 
-const html = String.raw`<!doctype html>
+const html = String.raw`<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <title>Dota Party Lab · 2–5 人开黑生涯</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Dota 2 开黑档案 · ${serverGenerated ? '公开战绩报告' : '内置离线样例'}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23110f0d'/%3E%3Cpath d='M18 43 32 17l15 26Z' fill='none' stroke='%23d9b66e' stroke-width='4'/%3E%3Ccircle cx='18' cy='43' r='6' fill='%23d8543f'/%3E%3Ccircle cx='32' cy='17' r='6' fill='%23d9b66e'/%3E%3Ccircle cx='47' cy='43' r='6' fill='%2373b79e'/%3E%3C%2Fsvg%3E">
   <style>
-    :root {
-      --bg: #090908;
-      --panel: rgba(19, 18, 17, .9);
-      --panel-2: rgba(26, 24, 22, .76);
-      --line: rgba(205, 185, 148, .17);
-      --line-strong: rgba(217, 182, 110, .35);
-      --ink: #f3eee6;
-      --muted: #aaa198;
-      --faint: #77736d;
-      --dire: #d8543f;
-      --dire-deep: #74251f;
-      --radiant: #73b79e;
-      --radiant-deep: #284c40;
-      --gold: #d9b66e;
-      --cyan: var(--dire);
-      --violet: #789ca0;
-      --amber: var(--gold);
-      --green: var(--radiant);
-      --rose: #e06459;
-      --shadow: 0 24px 90px rgba(0, 0, 0, .48);
-    }
+    /* DESIGN-TOKENS-BEGIN */
+/* 由 design/build-tokens.cjs 生成，请勿手改。源：design/tokens.json */
+:root {
+  color-scheme: light dark;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-label: 0.875rem;
+  --fs-body: 0.9375rem;
+  --fs-section: 1.125rem;
+  --fs-title: 2.25rem;
+  --fs-stat: 3.5rem;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-thumb: 6px;
+  --radius-control: 8px;
+  --radius-report: 14px;
+  --radius-dialog: 18px;
+  --motion-fast: 140ms;
+  --motion-content: 180ms;
+  --motion-dialog: 220ms;
+  --ease-out: cubic-bezier(.2,.8,.2,1);
+  --layer-sticky: 10;
+  --layer-dialog-header: 2;
+
+  /* 颜色（浅色） */
+  --canvas: #F6F7F9;
+  --surface: #FFFFFF;
+  --raised: #ECEFF3;
+  --line: #E2E6EC;
+  --control-line: #B9C2CE;
+  --ink: #0F1419;
+  --muted: #525E6E;
+  --quiet: #5E6B7B;
+  --accent: #181D26;
+  --selected: #EDF0F5;
+  --action: #BF3226;
+  --action-hover: #A5281D;
+  --on-action: #FFFFFF;
+  --positive: #147548;
+  --negative: #B82E28;
+  --win-surface: #E5F5EC;
+  --loss-surface: #FCECEB;
+  --scrim: #090B0E99;
+  --accent-hairline: rgba(24,29,38,.16);
+  --negative-veil: rgba(184,46,40,.08);
+  --negative-line: rgba(184,46,40,.26);
+  --positive-veil: rgba(20,117,72,.08);
+  --positive-line: rgba(20,117,72,.24);
+  --web-canvas: #F6F7F9;
+  --web-surface: #FFFFFF;
+  --web-raised: #ECEFF3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #090B0E;
+    --surface: #11141A;
+    --raised: #1A1F28;
+    --line: #252C37;
+    --control-line: #3D4756;
+    --ink: #F5F6F8;
+    --muted: #9CA6B5;
+    --quiet: #8893A4;
+    --accent: #E6C27A;
+    --selected: #231F17;
+    --action: #C4382B;
+    --action-hover: #CC3C2F;
+    --on-action: #FFFFFF;
+    --positive: #3DD68C;
+    --negative: #F26D6D;
+    --win-surface: #10291E;
+    --loss-surface: #2E1416;
+    --scrim: #040608cc;
+    --accent-hairline: rgba(230,194,122,.28);
+    --negative-veil: rgba(242,109,109,.10);
+    --negative-line: rgba(242,109,109,.30);
+    --positive-veil: rgba(61,214,140,.10);
+    --positive-line: rgba(61,214,140,.28);
+    --web-canvas: #090B0E;
+    --web-surface: #11141A;
+    --web-raised: #1A1F28;
+  }
+}
+/* DESIGN-TOKENS-END */
+:root{--bg:var(--canvas);--panel:var(--surface);--panel-2:var(--raised);--line-strong:var(--control-line);--faint:var(--quiet);--dire:var(--negative);--dire-deep:var(--loss-surface);--radiant:var(--positive);--radiant-deep:var(--win-surface);--gold:var(--accent);--cyan:var(--dire);--violet:var(--accent);--amber:var(--gold);--green:var(--radiant);--rose:var(--negative);--shadow:none}
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; touch-action: manipulation; }
     body {
       margin: 0;
+      -webkit-touch-callout: none;
       min-width: 320px;
+      max-width: 100%;
+      overflow-x: hidden;
       color: var(--ink);
       background:
-        radial-gradient(circle at 8% -10%, rgba(216, 84, 63, .22), transparent 33rem),
-        radial-gradient(circle at 94% 4%, rgba(115, 183, 158, .16), transparent 34rem),
-        radial-gradient(circle at 50% 82%, rgba(217, 182, 110, .055), transparent 42rem),
-        linear-gradient(180deg, #0d0c0b 0%, #08090a 58%, #0d0b0a 100%);
+        radial-gradient(circle at 8% -10%, var(--negative-veil), transparent 33rem),
+        radial-gradient(circle at 94% 4%, var(--positive-veil), transparent 34rem),
+        radial-gradient(circle at 50% 82%, var(--accent-hairline), transparent 42rem),
+        linear-gradient(180deg, var(--canvas) 0%, var(--canvas) 58%, var(--canvas) 100%);
       font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
       line-height: 1.5;
     }
@@ -149,11 +143,11 @@ const html = String.raw`<!doctype html>
       pointer-events: none;
       opacity: .28;
       background-image:
-        linear-gradient(35deg, transparent 48.7%, rgba(216, 84, 63, .075) 49.4%, transparent 50.1%),
-        linear-gradient(-35deg, transparent 48.7%, rgba(115, 183, 158, .065) 49.4%, transparent 50.1%),
-        radial-gradient(circle at center, transparent 0 28%, rgba(217, 182, 110, .045) 28.4% 28.8%, transparent 29.2%);
+        linear-gradient(35deg, transparent 48.7%, var(--negative-veil) 49.4%, transparent 50.1%),
+        linear-gradient(-35deg, transparent 48.7%, var(--positive-veil) 49.4%, transparent 50.1%),
+        radial-gradient(circle at center, transparent 0 28%, var(--accent-hairline) 28.4% 28.8%, transparent 29.2%);
       background-size: 310px 210px, 310px 210px, 520px 520px;
-      mask-image: linear-gradient(180deg, #000, rgba(0,0,0,.75) 58%, transparent 96%);
+      mask-image: linear-gradient(180deg, var(--scrim), var(--scrim) 58%, transparent 96%);
     }
     body::after {
       content: "";
@@ -161,158 +155,179 @@ const html = String.raw`<!doctype html>
       inset: 0;
       pointer-events: none;
       opacity: .08;
-      background: repeating-linear-gradient(135deg, transparent 0 12px, rgba(217,182,110,.035) 13px);
+      background: repeating-linear-gradient(135deg, transparent 0 12px, var(--accent-hairline) 13px);
       mix-blend-mode: screen;
     }
     a { color: inherit; }
     button, input { font: inherit; }
     button { cursor: pointer; }
-    .app { position: relative; z-index: 1; width: min(1440px, calc(100% - 40px)); margin: 0 auto; padding: 22px 0 72px; }
-    .topbar { display: flex; justify-content: space-between; gap: 20px; align-items: center; margin-bottom: 22px; padding: 5px 0 16px; border-bottom: 1px solid rgba(217,182,110,.13); color: var(--muted); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
-    .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); font-weight: 800; }
-    .brand-icon { flex: 0 0 auto; width: 30px; height: 30px; filter: drop-shadow(0 0 10px rgba(216,84,63,.28)); }
-    .brand-icon .logo-tile { fill: var(--dire); }
-    .brand-icon .logo-cut { fill: var(--ink); }
-    .live { display: flex; gap: 9px; align-items: center; white-space: nowrap; }
+    .app { position: relative; z-index: 1; width: min(1440px, calc(100% - 40px)); max-width: 100%; margin: 0 auto; padding: calc(var(--space-6) + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 0 calc(72px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
+    .topbar { display: flex; justify-content: space-between; gap: var(--space-4); align-items: center; margin-bottom: var(--space-6); padding: var(--space-1) 0 var(--space-4); border-bottom: 1px solid var(--accent-hairline); color: var(--muted); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
+    .brand { display: flex; align-items: center; gap: var(--space-3); color: var(--ink); font-weight: 800; }
+    .brand-icon { flex: 0 0 auto; width: 30px; height: 30px; filter: drop-shadow(0 0 10px var(--negative-veil)); }
+    .brand-icon .logo-frame { fill: var(--surface); stroke: var(--accent-hairline); stroke-width: 2; }
+    .brand-icon .logo-link { fill: none; stroke: var(--gold); stroke-width: 4; stroke-linejoin: round; }
+    .brand-icon .logo-node-dire { fill: var(--dire); }
+    .brand-icon .logo-node-gold { fill: var(--gold); }
+    .brand-icon .logo-node-radiant { fill: var(--radiant); }
+    .live { display: flex; gap: var(--space-2); align-items: center; white-space: nowrap; }
     .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 14px var(--green); animation: blink 1.7s infinite; }
-    .hero { min-height: 360px; display: grid; grid-template-columns: 1fr; gap: 22px; align-items: stretch; }
-    .hero-copy, .panel { border: 1px solid var(--line); box-shadow: var(--shadow); }
-    .hero-copy { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; padding: clamp(30px, 5vw, 72px); background: radial-gradient(circle at 84% 22%, rgba(115,183,158,.11), transparent 28%), linear-gradient(112deg, rgba(216,84,63,.12), transparent 42%), linear-gradient(145deg, rgba(27,24,22,.95), rgba(9,11,12,.9)); }
-    .hero-copy::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(118deg, rgba(216,84,63,.07), transparent 44%), linear-gradient(298deg, rgba(115,183,158,.07), transparent 37%); }
-    .hero-copy::after { content: ""; position: absolute; width: 420px; height: 420px; right: -112px; bottom: -168px; border: 1px solid rgba(217,182,110,.18); border-radius: 50%; background: repeating-conic-gradient(from 18deg, transparent 0 12deg, rgba(216,84,63,.045) 13deg, transparent 15deg); box-shadow: 0 0 0 28px rgba(217,182,110,.022), 0 0 0 72px rgba(115,183,158,.018), inset 0 0 70px rgba(0,0,0,.25); }
+    .hero { min-height: 360px; display: grid; grid-template-columns: 1fr; gap: var(--space-6); align-items: stretch; }
+    .hero-copy, .panel { min-width: 0; max-width: 100%; border: 1px solid var(--line); box-shadow: var(--shadow); }
+    .hero-copy { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; padding: clamp(var(--space-8), 5vw, 72px); background: radial-gradient(circle at 84% 22%, var(--positive-veil), transparent 28%), linear-gradient(112deg, var(--negative-veil), transparent 42%), linear-gradient(145deg, var(--surface), var(--surface)); }
+    .hero-copy::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(118deg, var(--negative-veil), transparent 44%), linear-gradient(298deg, var(--positive-veil), transparent 37%); }
+    .hero-copy::after { content: ""; position: absolute; width: 420px; height: 420px; right: -112px; bottom: -168px; border: 1px solid var(--accent-hairline); border-radius: 50%; background: repeating-conic-gradient(from 18deg, transparent 0 12deg, var(--negative-veil) 13deg, transparent 15deg); box-shadow: 0 0 0 28px var(--accent-hairline), 0 0 0 72px var(--positive-veil), inset 0 0 70px var(--scrim); }
     .hero-copy > * { position: relative; z-index: 1; }
-    .eyebrow { display: flex; align-items: center; gap: 10px; color: var(--gold); font-size: 11px; letter-spacing: .22em; text-transform: uppercase; font-weight: 800; }
-    .eyebrow::before { content: ""; width: 34px; height: 2px; background: linear-gradient(90deg, var(--dire), var(--gold)); box-shadow: 0 0 12px rgba(216,84,63,.35); }
-    h1 { max-width: none; margin: 18px 0 20px; font-size: clamp(34px, 5vw, 72px); line-height: 1.02; letter-spacing: .015em; font-weight: 900; white-space: nowrap; }
-    h1 em { color: var(--dire); font-style: normal; text-shadow: 0 0 32px rgba(216,84,63,.25); }
+    .eyebrow { display: flex; align-items: center; gap: var(--space-2); color: var(--gold); font-size: 11px; letter-spacing: .22em; text-transform: uppercase; font-weight: 800; }
+    .eyebrow::before { content: ""; width: 34px; height: 2px; background: linear-gradient(90deg, var(--dire), var(--gold)); box-shadow: 0 0 12px var(--negative-veil); }
+    h1 { max-width: none; margin: var(--space-4) 0 var(--space-4); font-size: clamp(34px, 5vw, 72px); line-height: 1.02; letter-spacing: .015em; font-weight: 900; white-space: nowrap; }
+    h1 em { color: var(--dire); font-style: normal; text-shadow: 0 0 32px var(--negative-veil); }
     .hero-copy > p { max-width: 620px; margin: 0; color: var(--muted); font-size: 15px; }
-    .section-kicker { margin: 0 0 8px; color: var(--gold); font-size: 11px; font-weight: 800; letter-spacing: .19em; text-transform: uppercase; }
+    .section-kicker { margin: 0 0 var(--space-2); color: var(--gold); font-size: 11px; font-weight: 800; letter-spacing: .19em; text-transform: uppercase; }
     .section-title { margin: 0; font-size: clamp(22px, 3vw, 34px); letter-spacing: -.045em; }
-    .section-sub { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
-    .panel { position: relative; overflow: hidden; margin-top: 22px; padding: clamp(20px, 3vw, 32px); background: linear-gradient(145deg, rgba(24,22,20,.88), rgba(9,11,13,.82)); }
-    .panel::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 1px; background: linear-gradient(90deg, rgba(216,84,63,.7), rgba(217,182,110,.24) 48%, rgba(115,183,158,.55)); opacity: .72; }
-    .panel-head { display: flex; justify-content: space-between; align-items: end; gap: 18px; margin-bottom: 20px; }
+    .section-sub { margin: var(--space-2) 0 0; color: var(--muted); font-size: 13px; }
+    .panel { position: relative; overflow: hidden; margin-top: var(--space-6); padding: clamp(var(--space-4), 3vw, var(--space-8)); background: linear-gradient(145deg, var(--surface), var(--surface)); }
+    .panel::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 1px; background: linear-gradient(90deg, var(--negative), var(--accent-hairline) 48%, var(--positive)); opacity: .72; }
+    .panel-head { display: flex; justify-content: space-between; align-items: end; gap: var(--space-4); margin-bottom: var(--space-4); }
     .snapshot { color: var(--faint); font-size: 11px; text-align: right; line-height: 1.7; }
     .snapshot b { color: var(--green); font-weight: 700; }
-    .selector { display: grid; gap: 14px; }
-    .selector-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .preset-row { display: flex; flex-wrap: wrap; gap: 7px; }
-    .preset { border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: rgba(8,8,8,.58); padding: 7px 12px; font-size: 11px; transition: .2s ease; }
-    .preset.active, .preset:hover { border-color: var(--gold); color: var(--ink); background: linear-gradient(135deg, rgba(216,84,63,.22), rgba(217,182,110,.08)); box-shadow: 0 0 18px rgba(216,84,63,.1), inset 0 0 12px rgba(217,182,110,.04); }
-    .btn { border: 1px solid rgba(217,182,110,.42); border-radius: 10px; color: var(--ink); background: linear-gradient(135deg, rgba(216,84,63,.28), rgba(217,182,110,.12)); padding: 10px 15px; font-weight: 800; }
-    .btn:hover { border-color: var(--gold); box-shadow: 0 0 20px rgba(216,84,63,.16); }
+    .offline-query-note { margin: -5px 0 var(--space-4); padding: var(--space-3) var(--space-3); border: 1px solid var(--accent-hairline); border-radius: var(--radius-control); color: var(--muted); background: var(--accent-hairline); font-size: 11px; }
+    .offline-query-note b { color: var(--amber); }
+    .selector { display: grid; gap: var(--space-3); }
+    .selector-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+    .preset-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    .preset { border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--muted); background: var(--raised); padding: var(--space-2) var(--space-3); font-size: 11px; transition: .2s ease; }
+    .preset.active, .preset:hover { border-color: var(--gold); color: var(--ink); background: linear-gradient(135deg, var(--negative-veil), var(--accent-hairline)); box-shadow: 0 0 18px var(--negative-veil), inset 0 0 12px var(--accent-hairline); }
+    .btn { border: 1px solid var(--accent-hairline); border-radius: var(--radius-control); color: var(--ink); background: linear-gradient(135deg, var(--negative-veil), var(--accent-hairline)); padding: var(--space-2) var(--space-4); font-weight: 800; }
+    .btn:hover { border-color: var(--gold); box-shadow: 0 0 20px var(--negative-veil); }
     .selected-count { color: var(--muted); font-size: 12px; }
-    .player-select-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-    .player-select { position: relative; display: block; border: 1px solid var(--line); border-radius: 13px; padding: 14px; background: rgba(11,11,10,.68); cursor: pointer; transition: .2s ease; overflow: hidden; }
+    .player-select-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); }
+    .player-select { position: relative; display: block; border: 1px solid var(--line); border-radius: var(--radius-control); padding: var(--space-3); background: var(--surface); cursor: pointer; transition: .2s ease; overflow: hidden; }
     .player-select:hover { border-color: var(--line-strong); transform: translateY(-2px); }
-    .player-select.selected { border-color: rgba(217,182,110,.62); background: linear-gradient(140deg, rgba(216,84,63,.14), rgba(11,12,12,.82) 54%, rgba(115,183,158,.055)); box-shadow: inset 0 0 24px rgba(216,84,63,.045), 0 10px 28px rgba(0,0,0,.18); }
+    .player-select.selected { border-color: var(--accent); background: linear-gradient(140deg, var(--negative-veil), var(--surface) 54%, var(--positive-veil)); box-shadow: inset 0 0 24px var(--negative-veil), 0 10px 28px var(--scrim); }
     .player-select input { position: absolute; opacity: 0; pointer-events: none; }
-    .select-check { position: absolute; top: 12px; right: 12px; width: 17px; height: 17px; border: 1px solid var(--line-strong); border-radius: 5px; }
-    .player-select.selected .select-check { border-color: var(--gold); background: var(--gold); box-shadow: 0 0 16px rgba(217,182,110,.34); }
-    .player-select.selected .select-check::after { content: "✓"; display: block; color: #1a1209; font-size: 12px; font-weight: 900; line-height: 15px; text-align: center; }
-    .player-line { display: flex; align-items: center; gap: 10px; padding-right: 22px; }
-    .avatar { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line-strong); background: linear-gradient(145deg, rgba(216,84,63,.22), rgba(115,183,158,.1)); object-fit: cover; }
+    .select-check { position: absolute; top: 12px; right: 12px; width: 17px; height: 17px; border: 1px solid var(--line-strong); border-radius: var(--radius-thumb); }
+    .player-select.selected .select-check { border-color: var(--gold); background: var(--gold); box-shadow: 0 0 16px var(--accent-hairline); }
+    .player-select.selected .select-check::after { content: "✓"; display: block; color: var(--selected); font-size: 12px; font-weight: 900; line-height: 15px; text-align: center; }
+    .player-line { display: flex; align-items: center; gap: var(--space-2); padding-right: var(--space-6); }
+    .avatar { flex: 0 0 auto; width: 40px; height: 40px; border-radius: var(--radius-control); border: 1px solid var(--line-strong); background: linear-gradient(145deg, var(--negative-veil), var(--positive-veil)); object-fit: cover; }
     .avatar-fallback { display: grid; place-items: center; color: var(--cyan); font-weight: 900; }
     .avatar + .avatar-fallback { display: none; }
     .player-name { min-width: 0; }
     .player-name strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
-    .player-name span { display: block; margin-top: 2px; color: var(--faint); font-size: 10px; }
-    .player-id { display: block; margin-top: 12px; color: var(--faint); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; }
+    .player-name span { display: block; margin-top: var(--space-1); color: var(--faint); font-size: 10px; }
+    .player-id { display: block; margin-top: var(--space-3); color: var(--faint); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; }
     .player-select .accent-bar { position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; background: linear-gradient(90deg, var(--dire), var(--gold), var(--radiant)); opacity: .24; }
-    .player-select.selected .accent-bar { opacity: 1; box-shadow: 0 0 14px rgba(216,84,63,.34); }
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-top: 22px; }
-    .kpi { position: relative; min-height: 122px; overflow: hidden; border: 1px solid var(--line); border-radius: 13px; padding: 17px; background: linear-gradient(145deg, rgba(32,28,24,.74), rgba(11,12,13,.76)); }
-    .kpi::after { content: ""; position: absolute; right: -22px; bottom: -35px; width: 110px; height: 110px; border: 1px solid rgba(217,182,110,.1); border-radius: 50%; box-shadow: 0 0 0 16px rgba(216,84,63,.018); }
+    .player-select.selected .accent-bar { opacity: 1; box-shadow: 0 0 14px var(--negative-veil); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--space-2); margin-top: var(--space-6); }
+    .kpi { position: relative; min-height: 122px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-control); padding: var(--space-4); background: linear-gradient(145deg, var(--surface), var(--surface)); }
+    .kpi::after { content: ""; position: absolute; right: -22px; bottom: -35px; width: 110px; height: 110px; border: 1px solid var(--accent-hairline); border-radius: 50%; box-shadow: 0 0 0 16px var(--negative-veil); }
     .kpi-label { color: var(--muted); font-size: 11px; }
-    .kpi-value { margin-top: 8px; font-size: clamp(25px, 4vw, 40px); font-weight: 800; letter-spacing: -.06em; }
+    .kpi-value { margin-top: var(--space-2); font-size: clamp(25px, 4vw, 40px); font-weight: 800; letter-spacing: -.06em; }
     .kpi-note { color: var(--faint); font-size: 10px; }
     .kpi:nth-child(2) .kpi-value { color: var(--green); }
     .kpi:nth-child(3) .kpi-value { color: var(--gold); }
     .kpi:nth-child(4) .kpi-value { color: var(--dire); font-size: clamp(18px, 2.6vw, 27px); }
-    .members { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
-    .member-chip { display: flex; align-items: center; gap: 7px; padding: 6px 9px 6px 6px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: rgba(10,10,9,.58); font-size: 11px; }
+    .members { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-4) 0 0; }
+    .member-chip { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1); border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--muted); background: var(--raised); font-size: 11px; }
     .member-chip img { width: 23px; height: 23px; border-radius: 50%; object-fit: cover; }
     .member-chip b { color: var(--ink); font-weight: 700; }
-    .commentary-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
-    .comment-card { position: relative; overflow: hidden; min-height: 150px; border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 16px 20px; background: linear-gradient(145deg, rgba(28,25,22,.76), rgba(10,11,12,.72)); }
-    .comment-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--gold); box-shadow: 0 0 16px rgba(217,182,110,.25); }
-    .comment-card.good::before { background: var(--radiant); box-shadow: 0 0 16px rgba(115,183,158,.28); }
-    .comment-card.dire::before { background: var(--dire); box-shadow: 0 0 16px rgba(216,84,63,.28); }
+    .share-actions { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: var(--space-2) var(--space-4); align-items: center; margin-top: var(--space-4); padding: var(--space-4) var(--space-4); border: 1px solid var(--accent-hairline); border-radius: var(--radius-control); background: linear-gradient(135deg, var(--negative-veil), var(--accent-hairline) 52%, var(--positive-veil)); }
+    .share-copy strong { display: block; font-size: 13px; }
+    .share-copy span { display: block; margin-top: var(--space-1); color: var(--muted); font-size: 10px; }
+    .share-status { grid-column: 1 / -1; min-height: 16px; color: var(--gold); font-size: 10px; }
+    .share-modal[hidden] { display: none; }
+    .share-modal { position: fixed; z-index: 100; inset: 0; display: grid; place-items: center; padding: calc(var(--space-4) + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) var(--space-4) calc(var(--space-4) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
+    .share-backdrop { position: absolute; inset: 0; background: var(--scrim); backdrop-filter: blur(8px); }
+    .share-dialog { position: relative; width: min(420px, 100%); max-height: 100%; overflow-y: auto; overscroll-behavior-y: contain; border: 1px solid var(--line-strong); border-radius: var(--radius-report); padding: var(--space-4); background: var(--canvas); box-shadow: 0 28px 100px var(--scrim); }
+    .share-dialog-head { display: flex; justify-content: space-between; gap: var(--space-3); align-items: center; margin-bottom: var(--space-3); }
+    .share-dialog-head h2 { margin: 0; font-size: 18px; }
+    .icon-button { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; color: var(--muted); background: var(--surface); font-size: 22px; }
+    .share-preview { display: block; width: 100%; max-width: 100%; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--canvas); }
+    .share-hint { margin: var(--space-2) 0 0; color: var(--muted); font-size: 11px; }
+    .share-dialog-actions { display: flex; justify-content: flex-end; margin-top: var(--space-3); }
+    body.modal-open { overflow: hidden; }
+    .commentary-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--space-3); }
+    .comment-card { position: relative; overflow: hidden; min-height: 150px; border: 1px solid var(--line); border-radius: var(--radius-control); padding: var(--space-4) var(--space-4) var(--space-4) var(--space-4); background: linear-gradient(145deg, var(--surface), var(--surface)); }
+    .comment-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--gold); box-shadow: 0 0 16px var(--accent-hairline); }
+    .comment-card.good::before { background: var(--radiant); box-shadow: 0 0 16px var(--positive-veil); }
+    .comment-card.dire::before { background: var(--dire); box-shadow: 0 0 16px var(--negative-veil); }
     .comment-card.muted::before { background: var(--faint); box-shadow: none; }
-    .comment-card.verdict { grid-column: 1 / -1; min-height: 0; background: linear-gradient(115deg, rgba(216,84,63,.11), rgba(217,182,110,.055) 52%, rgba(115,183,158,.075)); }
+    .comment-card.verdict { grid-column: 1 / -1; min-height: 0; background: linear-gradient(115deg, var(--negative-veil), var(--accent-hairline) 52%, var(--positive-veil)); }
     .comment-label { color: var(--gold); font-size: 9px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
     .comment-card.good .comment-label { color: var(--radiant); }
     .comment-card.dire .comment-label { color: var(--dire); }
     .comment-card.muted .comment-label { color: var(--muted); }
-    .comment-card h3 { margin: 7px 0 9px; font-size: 16px; letter-spacing: -.025em; }
+    .comment-card h3 { margin: var(--space-2) 0 var(--space-2); font-size: 16px; letter-spacing: -.025em; }
     .comment-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.75; }
-    .comment-meta { display: block; margin-top: 11px; color: var(--faint); font-size: 10px; }
-    .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(330px, .85fr); gap: 22px; margin-top: 22px; }
-    .subpanel { border: 1px solid var(--line); border-radius: 14px; padding: 20px; background: linear-gradient(145deg, rgba(25,23,21,.73), rgba(9,10,11,.68)); }
+    .comment-meta { display: block; margin-top: var(--space-3); color: var(--faint); font-size: 10px; }
+    .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(330px, .85fr); gap: var(--space-6); margin-top: var(--space-6); }
+    .dashboard-grid > * { min-width: 0; max-width: 100%; }
+    .subpanel { min-width: 0; max-width: 100%; border: 1px solid var(--line); border-radius: var(--radius-control); padding: var(--space-4); background: linear-gradient(145deg, var(--surface), var(--surface)); }
     .subpanel h3 { margin: 0; font-size: 16px; letter-spacing: -.025em; }
-    .subpanel .hint { margin: 5px 0 17px; color: var(--faint); font-size: 11px; }
-    .year-chart { display: flex; gap: 8px; align-items: end; height: 190px; padding: 20px 4px 0; border-bottom: 1px solid var(--line); }
-    .year-bar-wrap { min-width: 30px; flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: end; align-items: center; gap: 7px; cursor: pointer; }
-    .year-bar { position: relative; width: min(42px, 75%); min-height: 4px; border: 1px solid rgba(216,84,63,.48); border-bottom: 0; border-radius: 8px 8px 0 0; background: linear-gradient(180deg, rgba(216,84,63,.92), rgba(116,37,31,.2)); box-shadow: 0 0 18px rgba(216,84,63,.12); transition: .25s ease; }
-    .year-bar:hover { background: linear-gradient(180deg, var(--amber), rgba(217,182,110,.16)); }
-    .year-bar-wrap.selected .year-bar { border-color: var(--amber); background: linear-gradient(180deg, var(--amber), rgba(217,182,110,.18)); box-shadow: 0 0 22px rgba(217,182,110,.2); }
+    .subpanel .hint { margin: var(--space-1) 0 var(--space-4); color: var(--faint); font-size: 11px; }
+    .year-chart { display: flex; gap: var(--space-2); align-items: end; height: 190px; padding: var(--space-4) var(--space-1) 0; border-bottom: 1px solid var(--line); }
+    .year-bar-wrap { min-width: 30px; flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: end; align-items: center; gap: var(--space-2); cursor: pointer; }
+    .year-bar { position: relative; width: min(42px, 75%); min-height: 4px; border: 1px solid var(--negative-veil); border-bottom: 0; border-radius: var(--radius-control) var(--radius-control) 0 0; background: linear-gradient(180deg, var(--negative), var(--raised)); box-shadow: 0 0 18px var(--negative-veil); transition: .25s ease; }
+    .year-bar:hover { background: linear-gradient(180deg, var(--amber), var(--accent-hairline)); }
+    .year-bar-wrap.selected .year-bar { border-color: var(--amber); background: linear-gradient(180deg, var(--amber), var(--accent-hairline)); box-shadow: 0 0 22px var(--accent-hairline); }
     .year-bar-wrap.selected .year-label { color: var(--amber); font-weight: 800; }
     .year-count { position: absolute; top: -18px; width: 100%; color: var(--dire); font-size: 9px; text-align: center; }
     .year-label { color: var(--faint); font-size: 10px; }
-    .year-detail { min-height: 76px; margin-top: 16px; padding: 13px 14px; border: 1px solid var(--line); border-radius: 11px; background: rgba(10,10,9,.56); }
-    .year-detail-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .year-detail { min-height: 76px; margin-top: var(--space-4); padding: var(--space-3) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--raised); }
+    .year-detail-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); }
     .year-detail-head strong { color: var(--amber); font-size: 14px; }
     .year-detail-head span { color: var(--faint); font-size: 10px; }
-    .year-detail-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .year-detail-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); }
     .year-detail-stat { min-width: 0; }
     .year-detail-stat span { display: block; color: var(--faint); font-size: 9px; }
-    .year-detail-stat b { display: block; margin-top: 2px; color: var(--ink); font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; word-break: normal; }
-    .signal-grid { display: grid; gap: 10px; }
-    .signal { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 13px 14px; border: 1px solid var(--line); border-radius: 11px; background: rgba(10,10,9,.56); }
+    .year-detail-stat b { display: block; margin-top: var(--space-1); color: var(--ink); font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; word-break: normal; }
+    .signal-grid { display: grid; gap: var(--space-2); }
+    .signal { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--raised); }
     .signal-label { color: var(--muted); font-size: 11px; }
     .signal-value { color: var(--ink); font-size: 13px; font-weight: 800; text-align: right; }
     .signal-value.good { color: var(--green); }
     .signal-value.warn { color: var(--amber); }
-    .quality-note { margin-top: 11px; padding: 13px 14px; border-left: 2px solid var(--amber); background: rgba(217,182,110,.055); color: var(--muted); font-size: 11px; }
+    .quality-note { margin-top: var(--space-3); padding: var(--space-3) var(--space-3); border-left: 2px solid var(--amber); background: var(--accent-hairline); color: var(--muted); font-size: 11px; }
     .quality-note b { color: var(--amber); }
-    .hero-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
-    .hero-column { min-width: 0; border: 1px solid var(--line); border-radius: 13px; padding: 15px; background: rgba(10,10,9,.48); }
-    .hero-column-head { display: flex; align-items: center; gap: 9px; padding-bottom: 13px; border-bottom: 1px solid var(--line); }
-    .hero-column-head img { width: 30px; height: 30px; border-radius: 9px; object-fit: cover; }
+    .hero-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--space-3); }
+    .hero-column { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-control); padding: var(--space-4); background: var(--raised); }
+    .hero-column-head { display: flex; align-items: center; gap: var(--space-2); padding-bottom: var(--space-3); border-bottom: 1px solid var(--line); }
+    .hero-column-head img { width: 30px; height: 30px; border-radius: var(--radius-control); object-fit: cover; }
     .hero-column-head strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
     .hero-column-head span { color: var(--faint); font-size: 10px; }
-    .role-lens { display: grid; gap: 5px; margin: 14px 0; }
-    .role-row { display: grid; grid-template-columns: 52px 1fr 34px; align-items: center; gap: 7px; color: var(--faint); font-size: 9px; }
-    .role-track { height: 5px; border-radius: 99px; background: rgba(205,185,148,.11); overflow: hidden; }
+    .role-lens { display: grid; gap: var(--space-1); margin: var(--space-3) 0; }
+    .role-row { display: grid; grid-template-columns: 52px 1fr 34px; align-items: center; gap: var(--space-2); color: var(--faint); font-size: 9px; }
+    .role-track { height: 5px; border-radius: var(--radius-control); background: var(--accent-hairline); overflow: hidden; }
     .role-fill { height: 100%; border-radius: inherit; background: var(--dire); }
     .role-row:nth-child(2) .role-fill { background: var(--radiant); }
     .role-row:nth-child(3) .role-fill { background: var(--amber); }
-    .hero-list { display: grid; gap: 8px; }
-    .hero-row { display: grid; grid-template-columns: 29px minmax(0,1fr) 90px; align-items: center; gap: 8px; }
-    .hero-row img { width: 29px; height: 29px; border-radius: 7px; object-fit: cover; background: #1a1714; }
+    .hero-list { display: grid; gap: var(--space-2); }
+    .hero-row { display: grid; grid-template-columns: 29px minmax(0,1fr) 90px; align-items: center; gap: var(--space-2); }
+    .hero-row img { width: 29px; height: 29px; border-radius: var(--radius-thumb); object-fit: cover; background: var(--surface); }
     .hero-row-name { min-width: 0; }
     .hero-row-name strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
     .hero-row-name span { color: var(--faint); font-size: 9px; }
     .hero-row-stat { color: var(--muted); font-size: 10px; text-align: right; }
     .hero-row-stat b { color: var(--green); }
     .timeline { display: grid; gap: 0; position: relative; }
-    .timeline::before { content: ""; position: absolute; left: 12px; top: 12px; bottom: 12px; width: 1px; background: linear-gradient(var(--dire), var(--gold) 48%, rgba(115,183,158,.08)); }
-    .match-item { position: relative; display: grid; grid-template-columns: 25px minmax(0,1fr) auto; gap: 12px; align-items: center; padding: 12px 0; }
-    .match-node { position: relative; z-index: 1; width: 25px; height: 25px; display: grid; place-items: center; border: 1px solid rgba(217,182,110,.48); border-radius: 50%; background: #13110f; color: var(--gold); font-size: 9px; }
+    .timeline::before { content: ""; position: absolute; left: 12px; top: 12px; bottom: 12px; width: 1px; background: linear-gradient(var(--dire), var(--gold) 48%, var(--positive-veil)); }
+    .match-item { position: relative; display: grid; grid-template-columns: 25px minmax(0,1fr) auto; gap: var(--space-3); align-items: center; padding: var(--space-3) 0; }
+    .match-node { position: relative; z-index: 1; width: 25px; height: 25px; display: grid; place-items: center; border: 1px solid var(--accent-hairline); border-radius: 50%; background: var(--surface); color: var(--gold); font-size: 9px; }
     .match-main { min-width: 0; }
     .match-main strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
-    .match-main span { display: block; margin-top: 2px; color: var(--faint); font-size: 10px; }
-    .match-heroes { display: flex; gap: 3px; margin-top: 5px; }
-    .mini-hero { width: 24px; height: 16px; border-radius: 3px; object-fit: cover; opacity: .9; }
+    .match-main span { display: block; margin-top: var(--space-1); color: var(--faint); font-size: 10px; }
+    .match-heroes { display: flex; gap: var(--space-1); margin-top: var(--space-1); }
+    .mini-hero { width: 24px; height: 16px; border-radius: var(--radius-thumb); object-fit: cover; opacity: .9; }
     .match-result { min-width: 55px; color: var(--green); font-size: 11px; font-weight: 800; text-align: right; }
     .match-result.loss { color: var(--rose); }
-    .data-boundary { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center; border-color: rgba(217,182,110,.24); background: linear-gradient(145deg, rgba(58,38,22,.34), rgba(13,13,12,.74)); }
-    .boundary-title { display: flex; align-items: center; gap: 8px; color: var(--amber); font-size: 12px; font-weight: 800; }
+    .data-boundary { display: grid; grid-template-columns: 1fr auto; gap: var(--space-4); align-items: center; border-color: var(--accent-hairline); background: linear-gradient(145deg, var(--raised), var(--surface)); }
+    .boundary-title { display: flex; align-items: center; gap: var(--space-2); color: var(--amber); font-size: 12px; font-weight: 800; }
     .boundary-title::before { content: "!"; display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--amber); border-radius: 50%; }
-    .boundary-text { margin: 8px 0 0; color: var(--muted); font-size: 11px; }
+    .boundary-text { margin: var(--space-2) 0 0; color: var(--muted); font-size: 11px; }
     .boundary-text code { color: var(--amber); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
     .refresh-status { min-width: 145px; color: var(--faint); font-size: 10px; text-align: right; }
-    .foot { padding-top: 28px; color: var(--faint); font-size: 10px; text-align: center; }
+    .foot { padding-top: var(--space-6); color: var(--faint); font-size: 10px; text-align: center; }
     .muted { color: var(--faint); }
     @keyframes blink { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
     @media (max-width: 980px) {
@@ -322,47 +337,78 @@ const html = String.raw`<!doctype html>
       .dashboard-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
-      .app { width: min(100% - 22px, 1440px); padding-top: 12px; }
+      .app { width: min(100% - 22px, 1440px); padding-top: var(--space-3); }
       .topbar { font-size: 9px; }
       .topbar .live span:last-child { display: none; }
-      .hero-copy { padding: 28px 22px; }
+      .hero-copy { padding: var(--space-6) var(--space-6); }
       h1 { font-size: clamp(22px, 7.2vw, 38px); letter-spacing: 0; }
-      .panel { padding: 17px 13px; }
+      .panel { padding: var(--space-4) var(--space-3); }
       .panel-head { align-items: start; flex-direction: column; }
       .snapshot { text-align: left; }
-      .player-select-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .player-select-grid { grid-template-columns: 1fr; }
       .kpi-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
-      .kpi { min-height: 105px; padding: 13px; }
+      .kpi { min-height: 105px; padding: var(--space-3); }
       .kpi-value { font-size: 28px; }
       .hero-grid { grid-template-columns: 1fr; }
       .commentary-grid { grid-template-columns: 1fr; }
       .year-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .year-chart { max-width: 100%; gap: var(--space-1); padding-left: 0; padding-right: 0; overflow-x: auto; overscroll-behavior-x: contain; }
+      .year-bar-wrap { min-width: 24px; }
       .data-boundary { grid-template-columns: 1fr; }
       .refresh-status { text-align: left; }
+      .share-actions { grid-template-columns: 1fr; }
+      .share-actions .btn { width: 100%; }
     }
+    /* Shared archive surface, hierarchy and keyboard states. */
+    body { background:var(--canvas); font-size:var(--fs-body); line-height:1.6; }
+    body::before, body::after, .hero-copy::before, .hero-copy::after { display:none; }
+    .hero-copy,.panel { background:var(--surface); box-shadow:none; border-radius:var(--radius-report); }
+    .hero,.hero-copy { min-height:0; }
+    .panel::before { background:var(--accent-hairline); }
+    .brand-icon,.eyebrow::before,.live-dot { filter:none; box-shadow:none; animation:none; }
+    h1 { font-size:clamp(var(--fs-section),5vw,var(--fs-title)); line-height:1.35; white-space:normal; overflow-wrap:anywhere; }
+    h1 em { text-shadow:none; }
+    .section-title { font-size:var(--fs-section); letter-spacing:0; }
+    .btn,.preset { min-height:44px; border-radius:var(--radius-control); color:var(--ink); background:var(--surface); border-color:var(--control-line); box-shadow:none; }
+    .btn:hover,.preset:hover,.preset.active { background:var(--selected); border-color:var(--accent); box-shadow:none; }
+    button:disabled { color:var(--muted); background:var(--raised); opacity:1; }
+    button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+    .kpi-value { font-variant-numeric:tabular-nums; }
+    .boundary-text,.offline-query-note,.foot { font-size:var(--fs-xs); }
+    :root { --faint:var(--muted); }
+    .offline-query-note,.quality-note { background:var(--selected); color:var(--muted); }
+    .offline-query-note b,.quality-note b { color:var(--accent); }
+    .player-select:hover { transform:none; }
+    .player-select.selected { background:var(--selected); box-shadow:none; }
+    .player-select.selected .select-check { box-shadow:none; }
+    .player-select.selected .select-check::after { color:var(--canvas); }
+    .player-select.selected .accent-bar,.kpi::after { display:none; }
+    .share-actions { background:var(--selected); }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
   </style>
 </head>
 <body>
   <main class="app">
     <header class="topbar">
       <div class="brand">
-        <svg class="brand-icon" viewBox="0 0 600 600" role="img" aria-label="Dota 2">
-          <title>Dota 2</title>
-          <rect class="logo-tile" x="32" y="28.5" width="540" height="544" rx="24"/>
-          <path class="logo-cut" d="M95 145.5 149 115l361 306-36 86-113-26L95 145.5Z"/>
-          <path class="logo-cut" d="m458.3 90.2 61.7 46.8-8.7 75.4-132.1-101.9 79.1-20.3Z" transform="rotate(3.874 449.6 151.3)"/>
-          <path class="logo-cut" d="m84 466.6 16.7-93.6L228 482.8 131.6 506 84 466.6Z"/>
+        <svg class="brand-icon" viewBox="0 0 64 64" role="img" aria-label="开黑档案原创标记">
+          <title>开黑档案</title>
+          <rect class="logo-frame" x="2" y="2" width="60" height="60" rx="15"/>
+          <path class="logo-link" d="M18 43 32 17l15 26Z"/>
+          <circle class="logo-node-dire" cx="18" cy="43" r="6"/>
+          <circle class="logo-node-gold" cx="32" cy="17" r="6"/>
+          <circle class="logo-node-radiant" cx="47" cy="43" r="6"/>
         </svg>
         <span>DOTA 2 // 开黑档案</span>
       </div>
-      <div class="live"><span class="live-dot"></span><span>公开数据快照</span><span id="snapshot">读取中…</span></div>
+      <div class="live"><span class="live-dot"></span><span>${serverGenerated ? '服务器生成报告' : '内置离线样例'}</span><span id="snapshot">读取中…</span></div>
     </header>
 
     <section class="hero">
       <div class="hero-copy">
-        <div class="eyebrow">天辉 × 夜魇 · 组队战绩档案</div>
+        <div class="eyebrow">${serverGenerated ? '公开战绩 × 开黑档案' : '内置样例 × 离线体验'}</div>
         <h1>谁和谁上分，<em>谁和谁坐牢</em></h1>
-        <p>把你输入的 2–5 个公开账号放进同一张 Dota 生涯图里。勾选任意组合，页面会即时重算同场同阵营记录、胜率、英雄池、年份走势与第一次一起出现的比赛。</p>
+        <p>${serverGenerated ? '本报告由服务器查询 OpenDota 公开记录生成。勾选组合查看同场同阵营记录、胜率、英雄池和年份走势；返回查询页可更换账号。' : '本体验包内置 3 位示例玩家的公开比赛快照。勾选任意组合，页面会离线重算同场同阵营记录、胜率、英雄池、年份走势与第一次一起出现的比赛。'}</p>
       </div>
     </section>
 
@@ -371,10 +417,11 @@ const html = String.raw`<!doctype html>
         <div>
           <p class="section-kicker">01 / 阵容选择</p>
           <h2 class="section-title">选择你想复盘的队伍</h2>
-          <p class="section-sub">至少选择 2 人；任意组合都按“同一场、同一阵营”统计。</p>
+          <p class="section-sub">从${serverGenerated ? '本次查询的' : '内置样例'}玩家中至少选择 2 人；任意组合都按“同一场、同一阵营”统计。</p>
         </div>
         <div class="snapshot" id="selectorSnapshot">OpenDota public API<br><b>资料名已嵌入本地页面</b></div>
       </div>
+      <div class="offline-query-note">${serverGenerated ? '<a href="/">返回查询页，输入其他账号</a>；下载的 HTML 保留本次查询快照。' : '<b>为什么没有 ID 输入框？</b> 小红书小工具运行时不联网，无法即时请求 OpenDota；当前比赛版只能在 3 位已内置样例玩家之间组合复盘。'}</div>
       <div class="selector">
         <div class="selector-toolbar">
           <div class="preset-row">
@@ -394,6 +441,11 @@ const html = String.raw`<!doctype html>
         <div class="kpi"><div class="kpi-label">第一次共同比赛</div><div class="kpi-value" id="kpiFirst">—</div><div class="kpi-note" id="kpiFirstMatch">—</div></div>
       </div>
       <div class="members" id="members"></div>
+      <div class="share-actions">
+        <div class="share-copy"><strong>生成开黑结算卡</strong><span>把当前组合的场次、胜率和锐评生成 3:4 图片。</span></div>
+        <button class="btn" id="shareCard" type="button">生成分享卡</button>
+        <div class="share-status" id="shareStatus" role="status"></div>
+      </div>
     </section>
 
     <section class="panel commentary-panel">
@@ -401,7 +453,7 @@ const html = String.raw`<!doctype html>
         <div>
           <p class="section-kicker">战报 / 开黑锐评</p>
           <h2 class="section-title">这组人的开黑表现怎么样？</h2>
-          <p class="section-sub">用数据说人话：夸得有依据，吐槽也会标明样本和公开数据边界。</p>
+          <p class="section-sub">就这几场战绩唠两句，别当实力鉴定。</p>
         </div>
       </div>
       <div class="commentary-grid" id="commentaryGrid"></div>
@@ -417,7 +469,7 @@ const html = String.raw`<!doctype html>
       </div>
       <div class="subpanel">
         <p class="section-kicker">03 / 组队证据</p>
-        <h3>组合信号</h3>
+        <h3>一起打的记录</h3>
         <p class="hint">把“共同出现”和“可证明同队组队”分开看。</p>
         <div class="signal-grid" id="signalGrid"></div>
         <div class="quality-note" id="qualityNote"></div>
@@ -427,7 +479,7 @@ const html = String.raw`<!doctype html>
     <section class="panel">
       <div class="panel-head">
         <div>
-          <p class="section-kicker">04 / 英雄印记</p>
+          <p class="section-kicker">04 / 常掏什么英雄</p>
           <h2 class="section-title">共同比赛中的英雄选择</h2>
           <p class="section-sub">展示当前选中组合中每个人最常使用的英雄及对应战绩。</p>
         </div>
@@ -452,17 +504,27 @@ const html = String.raw`<!doctype html>
 
     <section class="panel data-boundary">
       <div>
-        <div class="boundary-title">公开 API 边界说明</div>
-        <p class="boundary-text">本页嵌入的是 OpenDota 在 <code id="fetchedAt">—</code> 返回的公开快照。它只能覆盖 OpenDota 看得到、且已解析的比赛；隐私设置、未解析比赛、接口限流或历史数据缺口都会让数量偏少。页面把“账号同时出现且同阵营”作为共同开黑口径，但公开列表里的“组队人数”字段为空时，不能仅凭列表证明当时一定在同一个队伍里。资料名是查询时的当前公开名称，不是历史别名。</p>
+        <div class="boundary-title">${serverGenerated ? '公开数据边界' : '离线样例与公开数据边界'}</div>
+        <p class="boundary-text">本页记录 OpenDota 在 <code id="fetchedAt">—</code> 返回的${serverGenerated ? '公开比赛快照，查询数据会缓存在服务器上' : '示例快照，不联网，也不支持输入新账号'}。它只能覆盖 OpenDota 看得到、且已解析的比赛；隐私设置、未解析比赛或历史数据缺口都会让数量偏少。“同场同阵营”不等于 Valve 官方认定的组队场次。</p>
       </div>
       <div>
-        <button class="btn" id="refreshProfiles">联网刷新资料名</button>
-        <div class="refresh-status" id="refreshStatus">当前已内嵌公开资料名</div>
+        <div class="btn offline-badge" id="refreshProfiles">${serverGenerated ? '公开比赛快照' : '内置样例 / 离线体验'}</div>
+        <div class="refresh-status" id="refreshStatus">数据已打包在页面内；不会发起网络请求</div>
       </div>
     </section>
 
-    <footer class="foot">DOTA 2 开黑档案 · 本地单文件报告 · 比赛数据来自 OpenDota 公开记录</footer>
+    <footer class="foot">DOTA 2 开黑档案 · ${serverGenerated ? '公开战绩报告' : '内置离线样例'} · 比赛数据来自 OpenDota 公开记录</footer>
   </main>
+
+  <div class="share-modal" id="shareModal" hidden>
+    <div class="share-backdrop" id="shareBackdrop"></div>
+    <section class="share-dialog" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+      <div class="share-dialog-head"><h2 id="shareTitle">开黑结算卡</h2><button class="icon-button" id="closeShare" type="button" aria-label="关闭分享卡预览">×</button></div>
+      <img class="share-preview" id="sharePreview" alt="当前开黑组合的分享卡预览">
+      <p class="share-hint" id="shareHint">可预览或下载分享卡。</p>
+      <div class="share-dialog-actions"><button class="btn" id="saveShare" type="button">保存图片</button></div>
+    </section>
+  </div>
 
   <script>
     window.DOTA_DATA = __DATA_PAYLOAD__;
@@ -473,6 +535,7 @@ const html = String.raw`<!doctype html>
       var DATA = window.DOTA_DATA;
       var IDS = DATA.ids.slice();
       var state = { selected: (DATA.meta.default_selected || IDS).slice(), year: null };
+      var shareDataUrl = '';
       var tz = 'Asia/Shanghai';
 
       function esc(value) {
@@ -484,12 +547,11 @@ const html = String.raw`<!doctype html>
       function hero(id) { return DATA.heroes[String(id)] || { name: '英雄 #' + id, slug: 'unknown', roles: [] }; }
       function avatarHtml(p, cls) {
         var initial = esc((p.name || '?').slice(0, 1));
-        var fallback = '<span class="avatar ' + (cls || '') + ' avatar-fallback">' + initial + '</span>';
-        if (!p.avatar) return fallback;
-        return '<img class="avatar ' + (cls || '') + '" src="' + esc(p.avatar) + '" alt="" onerror="this.replaceWith(this.nextElementSibling)">' + fallback;
+        if (p.avatar) return '<img class="avatar ' + (cls || '') + '" src="' + esc(p.avatar) + '" alt="' + esc(p.name) + ' 的头像">';
+        return '<span class="avatar ' + (cls || '') + ' avatar-fallback">' + initial + '</span>';
       }
       function heroImageUrl(h) {
-        return 'https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/' + encodeURIComponent(h.slug) + '.png';
+        return h.image || '';
       }
       function dateTime(timestamp, compact) {
         if (!timestamp) return '未知时间';
@@ -606,9 +668,9 @@ const html = String.raw`<!doctype html>
         var mode = ({ 2: '双黑', 3: '三黑', 4: '四黑', 5: '五黑' })[stats.ids.length] || stats.ids.length + ' 人组合';
         if (!stats.games) {
           target.innerHTML =
-            commentCard('共同轨迹', '公开快照里还没有交集', '当前没有查到这些账号同时出现在同一阵营的比赛，因此无法判断活跃年份、胜率或英雄习惯。这不等同于确定没有一起玩过。', mode + ' · 公开数据可能存在缺口', 'muted') +
+            commentCard('一起打了多久', '公开快照里还没有交集', '当前没有查到这些账号同时出现在同一阵营的比赛，因此无法判断活跃年份、胜率或英雄习惯。这不等同于确定没有一起玩过。', mode + ' · 公开数据可能存在缺口', 'muted') +
             commentCard('解读边界', '先不要把“没有记录”当成“没有开黑”', '隐私设置、未解析比赛和早期历史记录缺失都会让公开数据偏少。换一个组合后，点评会立即重新计算。', '数据来源：当前内嵌的 OpenDota 快照', 'muted') +
-            commentCard('一句话锐评', '证据席空着，先别急着开庭', '没有共同比赛样本时，夸人和分锅都只是脑补。先换一个组合，或者等待更多公开比赛被解析。', '零样本不做实力结论', 'verdict muted');
+            commentCard('一句话锐评', '一把都没查到，先别分锅', '没有共同比赛样本时，夸人和分锅都只是脑补。先换一个组合，或者等待更多公开比赛被解析。', '零样本不做实力结论', 'verdict muted');
           return;
         }
 
@@ -626,13 +688,13 @@ const html = String.raw`<!doctype html>
           activityTitle = '这是一组长期固定搭档';
           activityBody = '共同比赛已经超过 500 场，不是偶尔碰巧排到一起。' + peakYear + ' 年最密集，共 ' + byYear[peakYear] + ' 场，占全部记录的 ' + (peakShare * 100).toFixed(1) + '%。';
         } else if (stats.games >= 100) {
-          activityTitle = '共同作战已经形成稳定轨迹';
+          activityTitle = '这几个是老队友了';
           activityBody = '公开记录里有 ' + stats.games + ' 场同阵营比赛，足以看出持续合作的痕迹。最活跃的是 ' + peakYear + ' 年，共 ' + byYear[peakYear] + ' 场。';
         } else if (stats.games >= 20) {
           activityTitle = '有一段清晰的共同作战经历';
           activityBody = '目前找到 ' + stats.games + ' 场共同比赛，主要集中在 ' + peakYear + ' 年。样本可以观察趋势，但还不适合对细小差距下结论。';
         } else {
-          activityTitle = '这组人的公开样本还比较少';
+          activityTitle = '才查到这几把';
           activityBody = '目前只找到 ' + stats.games + ' 场共同比赛，一两场胜负就会明显改变比例。这里更适合当作开黑线索，而不是稳定实力评价。';
         }
         var activityMeta = dateOnly(stats.first.start_time) + ' → ' + dateOnly(stats.last.start_time) + ' · 覆盖 ' + years.length + ' 个年份';
@@ -747,37 +809,37 @@ const html = String.raw`<!doctype html>
         var verdictBody;
         var verdictTone;
         if (stats.games < 20) {
-          verdictTitle = '样本太少，先别封神，也别急着分锅';
-          verdictBody = stats.games + ' 场比赛更像一张合影，不像一份判决书。现在最靠谱的结论只有：这组人确实一起出现过。';
+          verdictTitle = '才打这几把，谁带谁还不好说';
+          verdictBody = stats.games + ' 场，还看不出谁带谁。再打几把看看。';
           verdictTone = 'verdict muted';
         } else if (winratePct >= 55 && delta >= 0) {
-          verdictTitle = '一句话：人齐了，分也真的能来';
-          verdictBody = '长期胜率够硬，近期表现又没有掉队。这套组合不是只负责热闹，确实有稳定上分能力。';
+          verdictTitle = '这车能赢，下把还叫你们';
+          verdictBody = '总胜率不低，最近也没掉链子。这车有得打。';
           verdictTone = 'verdict good';
         } else if (winratePct >= 50) {
-          verdictTitle = '一句话：能赢，但还没到闭眼选人的程度';
-          verdictBody = '整体结果偏正向，不过优势没有大到可以无视阵容和状态。属于靠谱开黑，不属于版本答案。';
+          verdictTitle = '赢得比输得多，兄弟局还能打';
+          verdictBody = '赢得多一点，还没到随便选都能赢的程度。';
           verdictTone = 'verdict good';
         } else if (winratePct >= 47) {
-          verdictTitle = '一句话：快乐和痛苦基本五五开';
-          verdictBody = '这组人的价值更像“有人一起打”，而不是“组上就必涨分”。战绩普通，但开黑存在感很强。';
+          verdictTitle = '有来有回，胜负五五开';
+          verdictBody = '赢一把输一把，兄弟倒是一把没少陪。';
           verdictTone = 'verdict';
         } else if (delta >= 5) {
-          verdictTitle = '一句话：历史欠了不少，最近开始还债';
-          verdictBody = '长期战绩不好看，但最近胜率明显回升。至少趋势在往对的方向走，暂时不急着解散队伍。';
+          verdictTitle = '前面掉的分，最近往回打了';
+          verdictBody = '总战绩还没打回来，最近几把倒是赢多了。';
           verdictTone = 'verdict';
         } else {
-          verdictTitle = '一句话：人齐了，不代表分就来了';
-          verdictBody = '共同比赛不少，但胜率没有替这段友情争气。要么阵容长期不合理，要么大家真的更在意开黑，不太在意结算画面。';
+          verdictTitle = '输得比赢得多，下把还打不？';
+          verdictBody = '一起打了不少，输的还是更多。至于输在哪，得翻录像。';
           verdictTone = 'verdict dire';
         }
 
         target.innerHTML =
-          commentCard('共同轨迹', activityTitle, activityBody, activityMeta, stats.games < 20 ? 'muted' : '') +
-          commentCard('战绩气质', recordTitle, recordBody, stats.wins + ' 胜 · ' + stats.losses + ' 负 · ' + mode, recordTone) +
+          commentCard('一起打了多久', activityTitle, activityBody, activityMeta, stats.games < 20 ? 'muted' : '') +
+          commentCard('这车能不能赢', recordTitle, recordBody, stats.wins + ' 胜 · ' + stats.losses + ' 负 · ' + mode, recordTone) +
           commentCard('近期状态', recentTitle, recentBody, recentMeta, recentTone) +
-          commentCard('英雄印记', heroTitle, heroBody, '括号内为该英雄在当前组合中的胜率', '') +
-          commentCard('队内分工', 'KDA 已经把脏活和亮眼数据写出来了', roleBody, roleMeta, deathLead.deaths >= 10 ? 'dire' : '') +
+          commentCard('常掏什么英雄', heroTitle, heroBody, '括号内为该英雄在当前组合中的胜率', '') +
+          commentCard('队内分工', '人头、助攻和阵亡，摊开看看', roleBody, roleMeta, deathLead.deaths >= 10 ? 'dire' : '') +
           commentCard('证据硬度', proofTitle, proofBody, '组队人数字段缺失不影响“同场同阵营”的判断', proofTone) +
           commentCard('一句话锐评', verdictTitle, verdictBody, '基于当前组合的 ' + stats.games + ' 场公开共同比赛', verdictTone);
       }
@@ -868,7 +930,7 @@ const html = String.raw`<!doctype html>
               var h = hero(heroId);
               var s = heroStats[heroId];
               var wr = s.wins / s.games * 100;
-              return '<div class="hero-row"><img src="' + heroImageUrl(h) + '" alt="" onerror="this.style.opacity=.08"><div class="hero-row-name"><strong>' + esc(h.name) + '</strong><span>' + s.kills.toFixed(1) + ' / ' + s.deaths.toFixed(1) + ' / ' + s.assists.toFixed(1) + ' avg</span></div><div class="hero-row-stat">' + s.games + ' 场 · <b>' + wr.toFixed(1) + '%</b></div></div>';
+              return '<div class="hero-row"><img src="' + heroImageUrl(h) + '" alt=""><div class="hero-row-name"><strong>' + esc(h.name) + '</strong><span>' + s.kills.toFixed(1) + ' / ' + s.deaths.toFixed(1) + ' / ' + s.assists.toFixed(1) + ' avg</span></div><div class="hero-row-stat">' + s.games + ' 场 · <b>' + wr.toFixed(1) + '%</b></div></div>';
             }).join('') : '<div class="muted">暂无英雄记录</div>') + '</div></div>';
         }).join('');
       }
@@ -876,7 +938,7 @@ const html = String.raw`<!doctype html>
         var result = winFor(record, ids[0]);
         var heroesHtml = ids.map(function (id) {
           var h = hero(record.players[id].hero_id);
-          return '<img class="mini-hero" src="' + heroImageUrl(h) + '" alt="' + esc(h.name) + '" title="' + esc(player(id).name + ' · ' + h.name) + '" onerror="this.style.opacity=.08">';
+          return '<img class="mini-hero" src="' + heroImageUrl(h) + '" alt="' + esc(h.name) + '" title="' + esc(player(id).name + ' · ' + h.name) + '">';
         }).join('');
         return '<div class="match-item"><span class="match-node">' + String(index + 1).padStart(2, '0') + '</span><div class="match-main"><strong>' + dateTime(record.start_time) + '</strong><span>比赛 ' + esc(record.match_id) + ' · ' + formatDuration(record.duration) + '</span><div class="match-heroes">' + heroesHtml + '</div></div><strong class="match-result ' + (result ? '' : 'loss') + '">' + (result ? '胜' : '负') + '</strong></div>';
       }
@@ -908,6 +970,208 @@ const html = String.raw`<!doctype html>
         }
         document.getElementById('streaks').innerHTML = row('最长连胜', win, true) + row('最长连败', loss, false) + '<div class="signal"><span class="signal-label">最近一场</span><strong class="signal-value">' + (stats.last ? dateTime(stats.last.start_time, true) : '—') + '</strong></div>';
       }
+      function roundedRectPath(ctx, x, y, width, height, radius) {
+        var r = Math.min(radius, width / 2, height / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + width - r, y);
+        ctx.quadraticCurveTo(x + width, y, x + width, y + r);
+        ctx.lineTo(x + width, y + height - r);
+        ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+        ctx.lineTo(x + r, y + height);
+        ctx.quadraticCurveTo(x, y + height, x, y + height - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+      function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+        var chars = Array.from(String(text || ''));
+        var lines = [];
+        var line = '';
+        chars.forEach(function (char) {
+          var test = line + char;
+          if (line && ctx.measureText(test).width > maxWidth) {
+            lines.push(line);
+            line = char;
+          } else {
+            line = test;
+          }
+        });
+        if (line) lines.push(line);
+        if (lines.length > maxLines) {
+          lines = lines.slice(0, maxLines);
+          var last = lines[maxLines - 1];
+          while (last && ctx.measureText(last + '…').width > maxWidth) last = last.slice(0, -1);
+          lines[maxLines - 1] = last + '…';
+        }
+        lines.forEach(function (item, index) { ctx.fillText(item, x, y + index * lineHeight); });
+        return y + lines.length * lineHeight;
+      }
+      function shareVerdict(stats) {
+        if (!stats.games) return '公开样例里暂时没有这组人的同阵营共同比赛。';
+        var winrate = stats.winrate * 100;
+        if (stats.games < 20) return '才打这几把，谁带谁还不好说。';
+        if (winrate >= 55) return '这车能赢，下把还叫你们。';
+        if (winrate >= 50) return '赢得比输得多，兄弟局还能打。';
+        if (winrate >= 47) return '有来有回，胜负五五开。';
+        return '输得比赢得多，下把还打不？';
+      }
+      function generateShareCard() {
+        var stats = getStats(state.selected);
+        var canvas = document.createElement('canvas');
+        canvas.width = 1080;
+        canvas.height = 1440;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('当前环境无法创建分享卡');
+
+        var background = ctx.createLinearGradient(0, 0, 1080, 1440);
+        background.addColorStop(0, '${sharePalette["surface"]}');
+        background.addColorStop(.48, '${sharePalette["canvas"]}');
+        background.addColorStop(1, '${sharePalette["raised"]}');
+        ctx.fillStyle = background;
+        ctx.fillRect(0, 0, 1080, 1440);
+
+        var glow = ctx.createRadialGradient(840, 180, 0, 840, 180, 430);
+        glow.addColorStop(0, '${sharePalette["positive-veil"]}');
+        glow.addColorStop(1, 'transparent');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, 1080, 720);
+        ctx.strokeStyle = '${sharePalette["accent-hairline"]}';
+        ctx.lineWidth = 2;
+        for (var ring = 0; ring < 4; ring += 1) {
+          ctx.beginPath();
+          ctx.arc(910, 1280, 110 + ring * 72, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        roundedRectPath(ctx, 66, 62, 948, 1316, 42);
+        ctx.strokeStyle = '${sharePalette["accent-hairline"]}';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.strokeStyle = '${sharePalette["accent"]}';
+        ctx.lineWidth = 8;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(104, 142);
+        ctx.lineTo(136, 88);
+        ctx.lineTo(170, 142);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.fillStyle = '${sharePalette["negative"]}'; ctx.beginPath(); ctx.arc(104, 142, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '${sharePalette["accent"]}'; ctx.beginPath(); ctx.arc(136, 88, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '${sharePalette["positive"]}'; ctx.beginPath(); ctx.arc(170, 142, 13, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '${sharePalette["muted"]}';
+        ctx.font = '700 25px "Microsoft YaHei", sans-serif';
+        ctx.letterSpacing = '2px';
+        ctx.fillText('DOTA 2 // 开黑档案', 206, 120);
+        ctx.fillStyle = '${sharePalette["accent"]}';
+        ctx.font = '700 22px "Microsoft YaHei", sans-serif';
+        ctx.fillText(DATA.meta.server_generated ? '公开战绩 · 开黑档案' : '内置样例 · 离线体验', 206, 158);
+
+        var mode = ({ 2: '双黑', 3: '三黑', 4: '四黑', 5: '五黑' })[stats.ids.length] || stats.ids.length + ' 人组合';
+        ctx.fillStyle = '${sharePalette["ink"]}';
+        ctx.font = '900 64px "Microsoft YaHei", sans-serif';
+        var names = stats.ids.map(function (id) { return player(id).name; }).join(' × ');
+        var namesEnd = drawWrappedText(ctx, names, 86, 276, 908, 82, 2);
+        ctx.fillStyle = '${sharePalette["muted"]}';
+        ctx.font = '500 27px "Microsoft YaHei", sans-serif';
+        ctx.fillText(mode + ' · 同场同阵营公开记录', 88, namesEnd + 16);
+
+        function drawMetric(x, y, label, value, note, accent) {
+          roundedRectPath(ctx, x, y, 430, 190, 28);
+          ctx.fillStyle = '${sharePalette["surface"]}';
+          ctx.fill();
+          ctx.strokeStyle = '${sharePalette["line"]}';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = '${sharePalette["muted"]}';
+          ctx.font = '500 24px "Microsoft YaHei", sans-serif';
+          ctx.fillText(label, x + 28, y + 47);
+          ctx.fillStyle = accent;
+          ctx.font = '900 52px "Microsoft YaHei", sans-serif';
+          ctx.fillText(value, x + 28, y + 112);
+          ctx.fillStyle = '${sharePalette["quiet"]}';
+          ctx.font = '500 20px "Microsoft YaHei", sans-serif';
+          ctx.fillText(note, x + 28, y + 153);
+        }
+
+        var metricY = Math.max(448, namesEnd + 72);
+        drawMetric(86, metricY, '共同比赛', stats.games.toLocaleString('en-US') + ' 场', stats.conflicts ? stats.conflicts + ' 场不同阵营未计入' : '同场同阵营', '${sharePalette["ink"]}');
+        drawMetric(564, metricY, '队伍胜率', (stats.winrate * 100).toFixed(1) + '%', stats.wins + ' 胜 · ' + stats.losses + ' 负', '${sharePalette["positive"]}');
+        drawMetric(86, metricY + 222, '总局内时间', formatHours(stats.duration), stats.games ? '平均 ' + formatDuration(stats.duration / stats.games) + ' / 局' : '暂无共同比赛', '${sharePalette["accent"]}');
+        drawMetric(564, metricY + 222, '第一次共同比赛', stats.first ? dateOnly(stats.first.start_time) : '未查到', stats.first ? '比赛 ' + stats.first.match_id : '公开样例无记录', '${sharePalette["negative"]}');
+
+        var verdictY = metricY + 456;
+        roundedRectPath(ctx, 86, verdictY, 908, 260, 32);
+        var verdictGradient = ctx.createLinearGradient(86, verdictY, 994, verdictY + 260);
+        verdictGradient.addColorStop(0, '${sharePalette["negative-veil"]}');
+        verdictGradient.addColorStop(.55, '${sharePalette["selected"]}');
+        verdictGradient.addColorStop(1, '${sharePalette["positive-veil"]}');
+        ctx.fillStyle = verdictGradient;
+        ctx.fill();
+        ctx.strokeStyle = '${sharePalette["accent-hairline"]}';
+        ctx.stroke();
+        ctx.fillStyle = '${sharePalette["accent"]}';
+        ctx.font = '800 22px "Microsoft YaHei", sans-serif';
+        ctx.fillText('一句话锐评', 118, verdictY + 48);
+        ctx.fillStyle = '${sharePalette["ink"]}';
+        ctx.font = '900 46px "Microsoft YaHei", sans-serif';
+        drawWrappedText(ctx, shareVerdict(stats), 118, verdictY + 116, 842, 62, 2);
+        ctx.fillStyle = '${sharePalette["muted"]}';
+        ctx.font = '500 21px "Microsoft YaHei", sans-serif';
+        ctx.fillText(DATA.meta.server_generated ? '基于当前组合的公开比赛记录' : '基于当前组合的公开离线样例', 118, verdictY + 220);
+
+        ctx.fillStyle = '${sharePalette["quiet"]}';
+        ctx.font = '500 19px "Microsoft YaHei", sans-serif';
+        ctx.fillText(DATA.meta.server_generated ? '公开数据可能不完整 · 同场同阵营不等于官方组队场次' : '示例数据仅供体验 · 同场同阵营不等于官方组队场次', 86, 1330);
+        ctx.textAlign = 'right';
+        ctx.fillText(dateOnly(new Date(DATA.meta.fetched_at).getTime() / 1000), 994, 1330);
+        ctx.textAlign = 'left';
+
+        shareDataUrl = canvas.toDataURL('image/png');
+        document.getElementById('sharePreview').src = shareDataUrl;
+        document.getElementById('shareModal').hidden = false;
+        document.body.classList.add('modal-open');
+        document.getElementById('shareStatus').textContent = '分享卡已生成，可预览或保存到相册。';
+        document.getElementById('shareHint').textContent = '浏览器中点击保存可下载 PNG 图片，也可长按图片保存。';
+      }
+      function closeShareModal() {
+        document.getElementById('shareModal').hidden = true;
+        document.body.classList.remove('modal-open');
+      }
+      async function saveShareCard() {
+        var status = document.getElementById('shareStatus');
+        var hint = document.getElementById('shareHint');
+        var button = document.getElementById('saveShare');
+        var bridge = window.xhs && window.xhs.miniTool;
+        if (!shareDataUrl) generateShareCard();
+        if (!bridge || typeof bridge.writeTempFile !== 'function' || typeof bridge.saveImageToPhotosAlbum !== 'function') {
+          var link = document.createElement('a');
+          link.href = shareDataUrl;
+          link.download = 'dota-party-card.png';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          status.textContent = '已发起分享卡下载。';
+          hint.textContent = '请查看浏览器下载记录；手机也可长按图片保存。';
+          return;
+        }
+        button.disabled = true;
+        status.textContent = '正在保存到系统相册…';
+        try {
+          var result = await bridge.writeTempFile({ data: shareDataUrl });
+          if (!result || !result.filePath) throw new Error('未获得临时文件路径');
+          await bridge.saveImageToPhotosAlbum({ filePath: result.filePath });
+          status.textContent = '分享卡已保存到系统相册。';
+          hint.textContent = '可以关闭预览，前往相册查看 3:4 开黑结算卡。';
+        } catch (error) {
+          status.textContent = '保存失败：' + String(error && error.errMsg ? error.errMsg : error.message || error);
+        } finally {
+          button.disabled = false;
+        }
+      }
       function render() {
         var stats = getStats(state.selected);
         renderRoster();
@@ -920,7 +1184,7 @@ const html = String.raw`<!doctype html>
         renderTimeline(stats);
         renderStreaks(stats);
         document.getElementById('snapshot').textContent = DATA.meta.shared_records.toLocaleString('en-US') + ' 条共同比赛记录';
-        document.getElementById('selectorSnapshot').innerHTML = '已验证 ' + DATA.meta.profile_verified + ' / ' + IDS.length + ' 个公开资料名<br><b>本地已嵌入 ' + DATA.meta.shared_records.toLocaleString('en-US') + ' 条共同记录</b>';
+        document.getElementById('selectorSnapshot').innerHTML = '已验证 ' + DATA.meta.profile_verified + ' / ' + IDS.length + ' 个公开资料名<br><b>本页已嵌入 ' + DATA.meta.shared_records.toLocaleString('en-US') + ' 条共同记录</b>';
       }
       document.querySelectorAll('[data-preset]').forEach(function (button) {
         button.addEventListener('click', function () { setSelection(IDS.slice(0, Number(button.getAttribute('data-preset')))); });
@@ -937,25 +1201,14 @@ const html = String.raw`<!doctype html>
         state.year = null;
         render();
       });
-      document.getElementById('refreshProfiles').addEventListener('click', async function () {
-        var status = document.getElementById('refreshStatus');
-        status.textContent = '正在尝试连接 OpenDota…';
-        try {
-          var results = await Promise.all(IDS.map(async function (id) { var response = await fetch('https://api.opendota.com/api/players/' + id); return { id: id, body: await response.json() }; }));
-          results.forEach(function (item) {
-            var profile = item.body && item.body.profile;
-            if (profile && profile.personaname) {
-              DATA.players[item.id].name = profile.personaname;
-              DATA.players[item.id].avatar = profile.avatarfull || DATA.players[item.id].avatar;
-              DATA.players[item.id].profileurl = profile.profileurl || DATA.players[item.id].profileurl;
-            }
-          });
-          render();
-          status.textContent = '已刷新 ' + results.filter(function (item) { return item.body && item.body.profile && item.body.profile.personaname; }).length + ' / ' + IDS.length + ' 个资料名';
-        } catch (error) {
-          status.textContent = '本地 file:// 环境未允许跨域刷新，保留已嵌入资料名';
-        }
+      document.getElementById('shareCard').addEventListener('click', function () {
+        try { generateShareCard(); }
+        catch (error) { document.getElementById('shareStatus').textContent = '生成失败：' + String(error.message || error); }
       });
+      document.getElementById('saveShare').addEventListener('click', saveShareCard);
+      document.getElementById('closeShare').addEventListener('click', closeShareModal);
+      document.getElementById('shareBackdrop').addEventListener('click', closeShareModal);
+      document.addEventListener('keydown', function (event) { if (event.key === 'Escape') closeShareModal(); });
       document.getElementById('fetchedAt').textContent = dateTime(new Date(DATA.meta.fetched_at).getTime() / 1000);
       render();
     }());

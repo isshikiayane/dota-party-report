@@ -1,0 +1,9 @@
+{
+  "desc": "Dota 2 开黑档案",
+  "rules": [
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
+}
