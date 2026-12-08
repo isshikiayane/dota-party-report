@@ -28,10 +28,13 @@ work/Dota2开黑档案-Windows-x64/
 work/source-package-*/
 work/minitool-dist/
 
-# Local agent / tool skill mirrors
+# Local agent / tool skill mirrors & AI metadata
 .agents/
 .workbuddy/
 .codex/
+.impeccable/
+AGENTS.md
+skills-lock.json
 
 # Historical cloud backup snapshots & generated test captures
 tests/cloud-dotaReport-*/
